@@ -884,7 +884,7 @@ body.gdragging{overflow:hidden;touch-action:none}
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261130200525";
+const BUILD="20261130213746";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -1143,7 +1143,7 @@ const FPL=(()=>{const F=[20,199],S=onC(F,123,172),a=Math.atan2(S[1]-F[1],S[0]-F[
 const KPL={H:[90,188],t:Math.atan2(172-188,137-90)*180/Math.PI,th:Math.atan2(199-188,55-90)*180/Math.PI,sh:-160,A:[163,199],eb:[0,1],g:1};
 const LIE={H:[95,192],t:180,g:1};
 const DBUG1=X(LIE,{A:[45,138],th:-90,sh:0});
-const DBUG2=X(LIE,{A:[45,138],A2:[-4,182],th:-90,sh:0,L2:[166,186]});   // right arm and left leg
+const DBUG2=X(LIE,{A:[45,138],A2:[-4,182],th:-90,sh:0,L:[166,186],th2:-90,sh2:0});   // right arm and LEFT leg (opposite sides)
 const HOL=(t,la,e)=>X({H:[85,192],t,L:add([85,192],73,la),ua:t,fa:t,g:1},e);
 
 // ---------- Roman chair (45°) — feet on the footplate, figure faces left ----------
