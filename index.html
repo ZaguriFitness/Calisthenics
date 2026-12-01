@@ -883,7 +883,7 @@ body.gdragging{overflow:hidden;touch-action:none}
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261201211122";
+const BUILD="20261201213449";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3627,7 +3627,7 @@ function gTimer(id,min){const on=SG.tm&&SG.tm.id===id;return `<button class="gtm
 //   3:   three stations, one person at each, rotate after every set (the rotation is the rest)
 //   4+:  pairs (or threes) at stations, partners alternate sets, groups rotate between stations
 let gEdit="";   // the station (slot key) whose exercise is being changed
-const gSel=(L,slot)=>`<select class="gsel" data-slot="${slot}" aria-label="החלפת התרגיל">${LADS.filter(x=>x.ci===0).map(x=>`<option value="${esc(x.t+"|"+x.l)}"${L&&x.key===L.key?" selected":""}>${esc(lnHe(x.l))}</option>`).join("")}</select>`;
+const gSel=(L,slot)=>`<select class="gsel" data-slot="${slot}" aria-label="החלפת התרגיל">${LADS.filter(x=>x.ci===0).map(x=>`<option value="${esc(x.t+"|"+x.l)}"${L&&x.key===L.key?" selected":""}>${esc(lnHe(x.l))}</option>`).join("")}</select><button class="gswap gx" data-slot="${slot}" aria-label="סגירה">✕</button>`;
 // exercises the coach changed, per station: "s:<skill>", "c:<strength>:<i>", "f:<i>" -> [track, ladder]
 const gCust=()=>{if(!SG.cust2){SG.cust2={};for(const k in (SG.cust||{}))(SG.cust[k]||[]).forEach((r,i)=>{if(r)SG.cust2["c:"+k+":"+i]=r;});}return SG.cust2;};
 const gRef=(slot,def)=>gCust()[slot]||def;
@@ -3821,7 +3821,7 @@ $("sbody").onclick=e=>{const b=e.target.closest("button");
   if(b.classList.contains("gorig")){if(!confirm("לחזור לאימון המקורי? הסדר והתרגילים שהחלפת יחזרו למקור."))return;gUndo.push(before);gRedo=[];delete SG.order;SG.cust2={};gEdit="";sgSave();renderSes();window.scrollTo(0,y);return;}
   if(b.dataset.p){const id=b.dataset.p;SG.present=SG.present.includes(id)?SG.present.filter(x=>x!==id):[...SG.present,id];}
   else if(b.dataset.n&&b.classList.contains("gn"))SG.n=+b.dataset.n;
-  else if(b.classList.contains("gcell")||b.classList.contains("gswap")){if(gEdit===b.dataset.slot){gEdit="";renderSes();window.scrollTo(0,y);return;}gEdit=b.dataset.slot;sgSave();const y=window.scrollY;renderSes();window.scrollTo(0,y);const t=document.querySelector(b.classList.contains("gcell")?".grot .gsel":".gst .gsel");if(t)t.focus();return;}
+  else if(b.classList.contains("gcell")||b.classList.contains("gswap")){if(gEdit===b.dataset.slot){gEdit="";renderSes();window.scrollTo(0,y);return;}gEdit=b.dataset.slot;sgSave();renderSes();window.scrollTo(0,y);const t=document.querySelector(b.classList.contains("gcell")?".grot .gsel":".gst .gsel");if(t)t.focus();return;}
   else if(b.classList.contains("gro")){delete SG.order;}
   else if(b.classList.contains("greset")){const cu=gCust(),pre=b.dataset.pre;for(const k of Object.keys(cu))if(k.startsWith(pre))delete cu[k];}
   else if(b.dataset.skill)SG.skill=b.dataset.skill;
@@ -3837,6 +3837,9 @@ $("sbody").onclick=e=>{const b=e.target.closest("button");
   gCommit(before);sgSave();renderSes();window.scrollTo(0,y);if(SG.tm)gTick();};
 $("sbody").onchange=e=>{const t=e.target.closest(".gsel");if(!t)return;const before=gSnap();
   gCust()[t.dataset.slot]=t.value.split("|");gEdit="";gCommit(before);sgSave();const y=window.scrollY;renderSes();window.scrollTo(0,y);};
+// the exercise list was closed without a new pick (or with the same one): leave edit mode instead of staying stuck on the list
+$("sbody").addEventListener("focusout",e=>{const t=e.target.closest&&e.target.closest(".gsel");if(!t)return;const slot=t.dataset.slot;
+  setTimeout(()=>{if(gEdit!==slot||!t.isConnected||document.activeElement===t)return;gEdit="";const y=window.scrollY;renderSes();window.scrollTo(0,y);},250);});
 $("sbody").addEventListener("submit",e=>{const f=e.target.closest("form[data-gnew2]");if(!f)return;e.preventDefault();
   const n=f.querySelector("input").value.trim();if(!n)return;const t={id:uid(),name:n,note:"",lv:{},grp:true};CO.trainees.push(t);SG.present.push(t.id);csave();sgSave();renderSes();});
 // end of class: a target met in two classes in a row moves the trainee up one step on that ladder
