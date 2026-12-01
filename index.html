@@ -607,7 +607,6 @@ body.gdragging{overflow:hidden;touch-action:none}
 .gtm{font:inherit;font-weight:800;font-size:.8rem;flex:none;padding:8px 12px;border-radius:999px;border:1.5px solid #FF8A1F;background:transparent;color:#FF8A1F;cursor:pointer;white-space:nowrap}
 .gtm.on{background:#FF8A1F;color:#111}
 .gsndr{display:flex;gap:8px}.gsndr select{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:700;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
-.gsndm{display:block;text-align:center;padding:10px;border-radius:12px;border:1.5px dashed rgba(255,138,31,.6);color:#FF8A1F;font-weight:800;cursor:pointer}
 .gsndr button{flex:none;width:46px;border-radius:12px;border:1.5px solid #FF8A1F;background:transparent;color:#FF8A1F;font-size:1rem;cursor:pointer}
 .galarm{position:fixed;inset:auto 16px calc(110px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;background:#FF8A1F;color:#111;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:galarm .35s cubic-bezier(.22,.9,.24,1)}
 .galarm b{font-size:1.1rem}.galarm button{font:inherit;font-weight:800;padding:9px 14px;border-radius:999px;border:0;background:#111;color:#FF8A1F;cursor:pointer}
@@ -884,7 +883,7 @@ body.gdragging{overflow:hidden;touch-action:none}
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261130213746";
+const BUILD="20261201211122";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3659,9 +3658,8 @@ function renderSes(){const N=Math.max(1,Math.min(8,SG.n||4)),O=gOrder(),cu=gCust
     <div class="gpks"><span><small>מתאמנים</small>${N}</span><span><small>מיומנות</small>${esc(sk[1])}</span><span><small>כוח</small>${esc(st[1])}</span></div>
     <p class="glbl">כמה מתאמנים הגיעו?</p><div class="gnum">${[1,2,3,4,5,6,7,8].map(k=>`<button class="gn${k===N?" on":""}" data-n="${k}">${k}</button>`).join("")}</div>
     <div class="gsubs">${O.indexOf("s")<O.indexOf("c")?skBox+stBox:stBox+skBox}</div>
-    <div class="gsub gsnd"><p class="glbl">צליל בסוף הטיימר</p><div class="gsndr"><select id="gsnd" aria-label="צליל בסוף הטיימר">${SND.LIST.filter(([id])=>id!=="mine"||SND.mineName).map(([id,n])=>`<option value="${id}"${SND.cur===id?" selected":""}>${id==="mine"?"🎵 "+esc(SND.mineName):esc(n)}</option>`).join("")}</select>
-      <button type="button" id="gsndp" aria-label="השמעה לבדיקה">▶</button></div>
-      <label class="gsndm">🎵 ${SND.mineName?"בחירת שיר אחר מהטלפון":"בחירת שיר מהטלפון"}<input type="file" id="gsndf" accept="audio/*" hidden></label></div></div>`;
+    <div class="gsub gsnd"><p class="glbl">צליל בסוף הטיימר</p><div class="gsndr"><select id="gsnd" aria-label="צליל בסוף הטיימר">${SND.LIST.map(([id,n])=>`<option value="${id}"${SND.cur===id?" selected":""}>${esc(n)}</option>`).join("")}</select>
+      <button type="button" id="gsndp" aria-label="השמעה לבדיקה">▶</button></div></div></div>`;
   const GR=gGroups(N),G=GR.length,ST=[st[2][0][0],st[2][0][1],st[2][1][0],st[2][1][1]].map((r,i)=>gRef("c:"+st[0]+":"+i,r));
   const has=pre=>Object.keys(cu).some(k=>k.startsWith(pre));
   const reset=pre=>has(pre)?`<button class="greset" data-pre="${esc(pre)}">החזרת התרגילים המקוריים</button>`:"";
@@ -3753,10 +3751,13 @@ function renderSes(){const N=Math.max(1,Math.min(8,SG.n||4)),O=gOrder(),cu=gCust
     if(n)n.scrollIntoView({block:"start"});window.scrollBy(0,-80);};
   host.addEventListener("pointerup",end);host.addEventListener("pointercancel",()=>{if(!drag)cancel();});host.addEventListener("touchend",end);
   host.addEventListener("contextmenu",e=>{if(e.target.closest("[data-drag]"))e.preventDefault();});})();
-// ---------- timer-end sound: a built-in tone, or an audio file the user picked from the phone (kept in IndexedDB) ----------
+// ---------- timer-end sound: a built-in tone ----------
 const SND=(()=>{
-  const LIST=[["bell","פעמון"],["beep","צפצוף"],["whistle","שריקה"],["gong","גונג"],["chime","צלצול עולה"],["mine","שיר מהטלפון"],["off","בלי צליל"]];
-  const key="cal-sound";let cur=localStorage.getItem(key)||"bell",mineName=localStorage.getItem(key+"-name")||"",el=null,url=null,stopT=0;
+  const LIST=[["bell","פעמון"],["beep","צפצוף"],["whistle","שריקה"],["gong","גונג"],["chime","צלצול עולה"],["off","בלי צליל"]];
+  const key="cal-sound";let cur=localStorage.getItem(key)||"bell",el=null,stopT=0;
+  if(!LIST.some(([id])=>id===cur))cur="bell";
+  // the phone-song option was removed: forget the saved file
+  try{localStorage.removeItem(key+"-name");indexedDB.deleteDatabase("cal-media");}catch(e){}
   // tiny WAV synthesiser for the built-in sounds
   const wav=(dur,fn)=>{const sr=22050,n=Math.floor(sr*dur),b=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
     w(0,"RIFF");b.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,"data");b.setUint32(40,n*2,true);
@@ -3769,25 +3770,17 @@ const SND=(()=>{
     gong:()=>wav(4,t=>([1,1.48,2.02,2.9].reduce((v,h,i)=>v+S(P*130*h*t+.8*S(P*3*t))*env(t,.02,.8+i*.6)/(i+1),0))*.7),
     chime:()=>wav(2.6,t=>[523,659,784,1047].reduce((v,f,i)=>{const d=t-i*.32;return d>0?v+S(P*f*d)*env(d,.004,2.4)*.45:v;},0))};
   const cache={};
-  const db=()=>new Promise((ok,no)=>{const r=indexedDB.open("cal-media",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
-  const put=blob=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction("f","readwrite");t.objectStore("f").put(blob,"alarm");t.oncomplete=ok;t.onerror=()=>no(t.error);}));
-  const get=()=>db().then(d=>new Promise(ok=>{const r=d.transaction("f").objectStore("f").get("alarm");r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null);}));
-  let mineURL=null;
-  async function src(id){if(id==="mine"){if(!mineURL){const b=await get().catch(()=>null);if(b)mineURL=URL.createObjectURL(b);}return mineURL;}
-    return cache[id]||(cache[id]=GEN[id]?GEN[id]():null);}
+  function src(id){return cache[id]||(cache[id]=GEN[id]?GEN[id]():null);}
   const player=()=>el||(el=Object.assign(new Audio(),{preload:"auto"}));
   // call from a tap (e.g. starting the timer) so iOS lets the sound play later on its own
   async function prime(){if(cur==="off")return;const a=player(),u=await src(cur);if(!u)return;if(a.src!==u)a.src=u;
     a.muted=true;try{await a.play();}catch(e){}a.pause();a.currentTime=0;a.muted=false;}
   async function play(id){id=id||cur;stop();if(id==="off")return;const a=player(),u=await src(id);if(!u){beep(880);return;}
     if(a.src!==u)a.src=u;a.currentTime=0;a.volume=1;a.muted=false;try{await a.play();}catch(e){beep(880);return;}
-    if(id==="mine"){stopT=setTimeout(()=>{let v=1;const f=setInterval(()=>{v-=.1;if(v<=0||a.paused){clearInterval(f);stop();}else a.volume=v;},120);},15000);}
     try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}}
   function stop(){clearTimeout(stopT);if(el){el.pause();el.currentTime=0;el.volume=1;}document.querySelectorAll(".galarm").forEach(x=>x.remove());}
-  async function setMine(file){await put(file);if(mineURL)URL.revokeObjectURL(mineURL);mineURL=null;mineName=file.name.replace(/\.[^.]+$/,"");
-    localStorage.setItem(key+"-name",mineName);set("mine");}
   function set(id){cur=id;localStorage.setItem(key,id);}
-  return {LIST,get cur(){return cur},get mineName(){return mineName},set,setMine,play,prime,stop};})();
+  return {LIST,get cur(){return cur},set,play,prime,stop};})();
 // big "time's up" banner with a button that silences the sound
 function alarmUp(text){SND.play();const d=document.createElement("div");d.className="galarm";
   d.innerHTML=`<b>⏰ ${esc(text||"הזמן נגמר")}</b><button type="button">עצירת הצליל</button>`;d.onclick=()=>SND.stop();document.body.appendChild(d);
@@ -3798,10 +3791,7 @@ function gTick(){if(!SG.tm)return;const left=Math.max(0,Math.round((SG.tm.end-Da
   const b=document.querySelector(`.gtm[data-tm="${SG.tm.id}"]`);if(b)b.textContent=`⏹ ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
   if(left<=0){clearInterval(gIv);SG.tm=null;sgSave();wakeOff();alarmUp("הזמן נגמר");renderSes();}}
 $("sbody").addEventListener("change",e=>{
-  if(e.target.id==="gsnd"){const v=e.target.value;SND.set(v);SND.play(v);}
-  else if(e.target.id==="gsndf"){const f=e.target.files&&e.target.files[0];if(!f)return;
-    if(f.size>25e6){alert("הקובץ גדול מדי. בוחרים קובץ קטן מ-25MB.");return;}
-    SND.setMine(f).then(()=>{renderSes();SND.play("mine");}).catch(()=>alert("לא הצלחתי לשמור את הקובץ."));}});
+  if(e.target.id==="gsnd"){const v=e.target.value;SND.set(v);SND.play(v);}});
 function gTogglePick(c){const H0=c.offsetHeight,closing=!SG.pickC;if(closing)SG.pickC=1;else delete SG.pickC;sgSave();
   c.classList.toggle("gclosed",closing);const H1=c.offsetHeight;
   c.style.boxSizing="border-box";c.style.overflow="hidden";c.style.height=H0+"px";if(!closing)c.classList.add("gfade");void c.offsetHeight;
