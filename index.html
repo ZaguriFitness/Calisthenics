@@ -622,20 +622,6 @@ body.gdragging{overflow:hidden;touch-action:none}
 .gpks{display:none;flex-wrap:wrap;gap:6px;cursor:pointer}.gpks span{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(255,138,31,.12);border:1px solid rgba(255,138,31,.35);color:#FF8A1F;font-weight:800;font-size:.85rem}
 .gpks small{color:var(--muted);font-weight:700;font-size:.72rem}
 .gpick.gclosed .gpks{display:flex}.gpick.gclosed>:not(.ghd):not(.gpks){display:none}.gpick>:not(.ghd){transition:opacity .22s}.gpick.gfade>:not(.ghd){opacity:0}
-.gmap .gpkh>b{flex:1}.gmtot{color:var(--muted);font-weight:700;font-size:.8rem}
-.gmap.gclosed .gmbar{display:flex}
-.gmbar{display:flex;gap:3px;border-radius:10px;overflow:hidden}
-.gmbar span{min-width:34px;display:flex;flex-direction:column;align-items:center;padding:6px 2px;background:rgba(255,138,31,.14);color:var(--ink);line-height:1.15}
-.gmbar span.gmb-c{background:#FF8A1F;color:#111}.gmbar b{font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.gmbar small{font-size:.68rem;opacity:.75;font-weight:700}
-.gmst{border:1.5px dashed var(--line);border-radius:14px;padding:10px 10px 8px;cursor:pointer;color:var(--ink)}
-.gmh{display:flex;align-items:center;gap:8px}.gmh i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#FF8A1F;color:#111;font-weight:900;font-size:.8rem}
-.gmh b{flex:1;font-size:.98rem}.gmh span{color:var(--muted);font-weight:700;font-size:.78rem;white-space:nowrap}
-.gmfig{position:relative;width:100%;max-width:420px;margin:6px auto 0;container-type:inline-size}
-.gmsvg{display:block;width:100%;height:100%}
-.gmfig span{position:absolute;transform:translateX(-50%);white-space:nowrap;line-height:1;direction:rtl}
-.gmpart{margin:8px 0 0;font-weight:800;font-size:.8rem;color:var(--muted)}
-.gmt{margin:6px 0 0;font-size:.86rem;line-height:1.45;color:var(--ink)}
-.gmdn{height:18px;width:2px;margin:-6px auto;background:#FF8A1F;position:relative}.gmdn:after{content:"";position:absolute;left:-4px;bottom:-2px;width:6px;height:6px;border-right:2px solid #FF8A1F;border-bottom:2px solid #FF8A1F;transform:rotate(45deg)}
 .gpick:not(.gclosed) .gchev{transform:rotate(135deg);margin-bottom:-4px;border-color:#FF8A1F}
 .gopen .gbh{flex-wrap:wrap;row-gap:10px}.gopen .gbh>div{flex:1 1 calc(100% - 90px)}.gopen .gbh .gchev{order:1}.gopen .gbh .gtm{order:2;margin-inline-start:46px}
 .gtip{margin:0;color:var(--muted);font-size:.82rem;line-height:1.5}
@@ -897,7 +883,7 @@ body.gdragging{overflow:hidden;touch-action:none}
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261202131501";
+const BUILD="20261202135747";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3664,69 +3650,6 @@ function gCommit(before){if(before!==gSnap()){gUndo.push(before);if(gUndo.length
 function gApply(js){const o=JSON.parse(js);SG.n=o.n;SG.skill=o.skill;SG.str=o.str;if(o.order)SG.order=o.order;else delete SG.order;SG.cust2=o.cust2||{};gEdit="";sgSave();}
 // warm-up always opens the class and cool-down always closes it; only the middle frames move
 const gOrder=()=>{const o=(SG.order||[]).filter(x=>GORDER0.includes(x)&&x!=="w"&&x!=="r");GORDER0.forEach(x=>{if(x!=="w"&&x!=="r"&&!o.includes(x))o.push(x);});return ["w",...o,"r"];};
-// ---- "מפת האימון": the whole class drawn as a sketch, stage by stage, from the current settings ----
-const GMIN={w:8,s:12,c:25,f:8,r:5};
-let gMapU=0;
-function gMap(N,O,sk,st,GR,ST){
-  const G=GR.length,OR="#FF8A1F",u=++gMapU;
-  const L_=x=>LAD(gK(x)),nm=x=>{const L=L_(x);return L?lnHe(L.l):"";};
-  // labels are HTML laid over the drawing, not SVG <text>: iPhone Safari draws Hebrew inside SVG backwards
-  let labs=[];
-  const T=(x,y,s,o={})=>{const fs=o.fs||11;labs.push([x,y-fs*.82,fs,o.fw||700,o.c||"var(--ink)",s]);return "";};
-  const man=(x,y,o={})=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${o.s||1})" stroke="${o.c||"currentColor"}" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-19" r="4.6"/><path d="M0-14.4V1${o.up?"M0-11l-6-9M0-11l6-9":"M0-10l-6 7M0-10l6 7"}M0 1l-5 10M0 1l5 10"/></g>`;
-  const pic=ref=>{const L=L_(ref);if(!L)return "";const ok=s=>TH.has(thumbKey(s.ex,!!s.ring));
-    const s=L.steps.find(s=>ok(s)&&(s.he===L.l||s.he===lnHe(L.l)))||L.steps.filter(ok)[Math.floor(L.steps.filter(ok).length/2)];
-    return s?`media/th/${thumbKey(s.ex,!!s.ring)}.webp`:"";};
-  let cid=0;
-  const sta=(x,y,ref,r=24)=>{const id=`gmc${u}_${cid++}`,src=pic(ref);
-    return `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle cx="${x}" cy="${y}" r="${r}" fill="#F6ECDC"/>${src?`<image href="${src}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/>`:""}<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${OR}" stroke-width="2"/>`;};
-  const defs=`<defs><marker id="gma${u}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="${OR}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
-  const arr=d=>`<path d="${d}" fill="none" stroke="${OR}" stroke-width="2" stroke-linecap="round" marker-end="url(#gma${u})"/>`;
-  const svg=(h,body)=>{const L=labs;labs=[];return `<div class="gmfig" style="aspect-ratio:320/${h}"><svg class="gmsvg" viewBox="0 0 320 ${h}" aria-hidden="true">${defs}${body}</svg>${L.map(([x,y,fs,fw,c,t])=>`<span style="left:${(x/3.2).toFixed(2)}%;top:${(y/h*100).toFixed(2)}%;font-size:calc(${fs} * 100cqw / 320);font-weight:${fw};color:${c}">${esc(t)}</span>`).join("")}</div>`;};
-  const who=N===3?"מתאמן":"קבוצה";
-  // a ring of stations; group i starts at station i and after each set moves on along the arrows
-  const ring=(part,label)=>{if(part.length===2){const [a,c]=part,lab=(x,y,j)=>T(x,y,`${who} ${GNAMES[j]}${N>3?` (${GR[j]})`:""}`,{fs:10,c:OR,fw:800})+T(x,y+12,N===3?"מתחיל כאן":"מתחילה כאן",{fs:9,c:OR});
-      let b=sta(235,40,a)+sta(85,40,c)+T(235,78,nm(a),{fs:11.5,fw:800})+T(85,78,nm(c),{fs:11.5,fw:800})+lab(235,92,0)+lab(85,92,1);
-      b+=arr("M203 30Q160 10 117 30")+arr("M117 50Q160 70 203 50")+T(160,44,"אחרי כל סט ⇄",{fs:9.5,c:"var(--muted)"});return (label?`<p class="gmpart">${label}</p>`:"")+svg(112,b);}
-    if(part.length===4){const P=[[235,40],[235,170],[85,170],[85,40]],lab=(x,y,j)=>T(x,y,`${who} ${GNAMES[j]}${N>3?` (${GR[j]})`:""}`,{fs:10,c:OR,fw:800})+T(x,y+12,"מתחילה כאן",{fs:9,c:OR});
-      let b=arr("M262 34Q306 105 262 170")+arr("M205 182Q160 200 115 182")+arr("M58 176Q14 105 58 40")+arr("M115 28Q160 10 205 28");
-      P.forEach(([x,y],j)=>{b+=sta(x,y,part[j])+T(x,y+38,nm(part[j]),{fs:11.5,fw:800})+lab(x,y+52,j);});
-      return (label?`<p class="gmpart">${label}</p>`:"")+svg(240,b);}
-    const k=part.length,R=k===2?80:76,base=k===2?0:k===3?-90:-45,cx=160,cy=k===2?62:118,r=24;
-    const P=part.map((_,j)=>{const a=(base+j*360/k)*Math.PI/180;return [cx+R*Math.cos(a),cy+R*Math.sin(a),a];});
-    let b="",maxY=0;const d=(r+9)/R;
-    P.forEach(([x,y,a],j)=>{const [,, a2]=P[(j+1)%k];let A2=a2;if(A2<=a)A2+=2*Math.PI;
-      const s=[cx+R*Math.cos(a+d),cy+R*Math.sin(a+d)],e=[cx+R*Math.cos(A2-d),cy+R*Math.sin(A2-d)];
-      b+=arr(`M${s[0].toFixed(1)} ${s[1].toFixed(1)}A${R} ${R} 0 0 1 ${e[0].toFixed(1)} ${e[1].toFixed(1)}`);});
-    P.forEach(([x,y],j)=>{const g=GR[j];b+=sta(x,y,part[j],r)+T(x,y+r+13,nm(part[j]),{fs:11.5,fw:800})+
-      T(x,y+r+26,`${who} ${GNAMES[j]}${N>3?` (${g})`:""}`,{fs:10,c:OR,fw:800})+T(x,y+r+38,N===3?"מתחיל כאן":"מתחילה כאן",{fs:9,c:OR});maxY=Math.max(maxY,y+r+42);});
-    return (label?`<p class="gmpart">${label}</p>`:"")+svg(Math.ceil(maxY+6),b);};
-  const D={};
-  D.w=()=>{let b="";
-    for(let i=0;i<N;i++){const a=(-90+(N%2?0:180/N)+i*360/N)*Math.PI/180;b+=N===1?man(160,70):man(160+115*Math.cos(a),(N>6?90:78)+(N>6?60:40)*Math.sin(a));}
-    return [svg(N===1?96:N>6?166:140,b),`${N===1?"":"כולם במעגל, "}מלמעלה למטה: צוואר, כתפיים, מרפקים, שורש כף היד, אגן, ברכיים, קרסוליים, וסקוואטים קלים.`];};
-  D.s=()=>{const ref=gRef("s:"+sk[0],sk[2][sk[2].length-1]),gap=Math.min(30,150/Math.max(1,N-1||1));let b=sta(62,58,ref,30)+T(62,104,nm(ref),{fs:11.5,fw:800});
-    for(let i=0;i<N;i++)b+=man(122+i*gap,66,{c:i===0?OR:undefined});
-    b+=arr(`M112 46L96 50`)+T(122,90,"מנסה",{fs:9.5,c:OR});
-    if(N>1){const ex=122+(N-1)*gap;b+=arr(`M70 96Q${(70+ex)/2} 136 ${ex} 92`)+T((70+ex)/2+20,128,"חוזר לסוף התור",{fs:9.5,c:"var(--muted)"});}
-    return [svg(140,b),N>1?"כולם בתור. אחד עושה ניסיון אחד איכותי, חוזר לסוף התור, והבא בתור מנסה. כל אחד בגרסה שמתאימה לו. מי שמחכה נח ומסתכל.":"ניסיונות קצרים ואיכותיים, עם מנוחה ביניהם."];};
-  D.c=()=>{if(G===1){const row=(a,b2,lbl)=>{let b=sta(215,40,a)+sta(105,40,b2)+T(215,78,nm(a),{fs:11.5,fw:800})+T(105,78,nm(b2),{fs:11.5,fw:800});
-        b+=arr("M135 30Q160 14 185 30")+arr("M185 50Q160 66 135 50");return `<p class="gmpart">${lbl}</p>`+svg(86,b);};
-      return [row(ST[0],ST[1],"קודם")+row(ST[2],ST[3],"אחר כך"),`${N===1?"סט":"כולם יחד: סט"} בתחנה אחת, מנוחה קצרה, סט בשנייה. 3 פעמים כל תרגיל, ואז הזוג הבא.${N===2?" בזמן שאחד עושה, השני נח.":""}`];}
-    const parts=G===2?[[ST[0],ST[1]],[ST[2],ST[3]]]:[ST.slice(0,G)];
-    return [parts.map((p,i)=>ring(p,parts.length>1?(i?"אחר כך: חלק ב׳":"חלק א׳"):"")).join(""),
-      `${N===3?"כל מתאמן":"כל קבוצה"} מתחיל${N===3?"":"ה"} בתחנה אחרת${N>3?" (בתוך קבוצה: אחד עושה, השני נח)":""}. אחרי כל סט כולם עוברים לפי החץ. מקיפים 3 פעמים${parts.length>1?", ואז חלק ב׳":""}.`];};
-  D.f=()=>{const R=GFIN.map((r,i)=>gRef("f:"+i,r));let b="";
-    R.forEach((r,i)=>{const x=260-i*100;b+=sta(x,36,r,24)+T(x,74,nm(r),{fs:11,fw:800});if(i<2)b+=arr(`M${x-30} 36L${x-70} 36`);});
-    return [svg(82,b),`כולם יחד, כל אחד במקום שלו: 30 שנ׳ עבודה, 15 שנ׳ מנוחה, תרגיל הבא. 3 סבבים.`];};
-  D.r=()=>{let b="",gap=Math.min(40,260/Math.max(1,N));for(let i=0;i<N;i++)b+=man(160+(i-(N-1)/2)*gap,46,{up:i%2===0});
-    return [svg(62,b),"כולם יחד, רגוע: מתיחת כתפיים וחזה, מפשעה וירך אחורית, ותלייה רפויה על המוט."];};
-  const title={w:"חימום",s:"מיומנות: "+sk[1],c:"כוח: "+st[1],f:"ליבה",r:"שחרור"},short={w:"חימום",s:"מיומנות",c:"כוח",f:"ליבה",r:"שחרור"};
-  const tot=O.reduce((a,k)=>a+GMIN[k],0);let t0=0;
-  const bar=`<div class="gmbar">${O.map(k=>`<span class="gmb-${k}" style="flex:${GMIN[k]}"><b>${short[k]}</b><small>${GMIN[k]}′</small></span>`).join("")}</div>`;
-  const stages=O.map((k,i)=>{const [pic2,txt]=D[k](),a=t0;t0+=GMIN[k];
-    return `${i?`<div class="gmdn" aria-hidden="true"></div>`:""}<div class="gmst" data-goto="${k}"><div class="gmh"><i>${i+1}</i><b>${esc(title[k])}</b><span>דקות ${a} עד ${t0}</span></div>${pic2}<p class="gmt">${esc(txt)}</p></div>`;}).join("");
-  return `<div class="gcard gpick gmap${SG.mapC?" gclosed":""}"><div class="ghd gpkh"><b>מפת האימון</b><span class="gmtot">${N} מתאמנים · ${tot} דק׳</span><em class="gchev" aria-hidden="true"></em></div>${bar}${stages}</div>`;}
 function renderSes(){const N=Math.max(1,Math.min(8,SG.n||4)),O=gOrder(),cu=gCust();
   const sk=GSKILL.find(x=>x[0]===SG.skill)||GSKILL[0],st=GSTR.find(x=>x[0]===SG.str)||GSTR[0];
   const skBox=`<div class="gsub" data-drag="pick" data-k="s"><p class="glbl">מיומנות</p><div class="gchips">${GSKILL.map(([id,n])=>`<button class="gch${SG.skill===id?" on":""}" data-skill="${id}">${esc(n)}</button>`).join("")}</div></div>`;
@@ -3764,7 +3687,7 @@ function renderSes(){const N=Math.max(1,Math.min(8,SG.n||4)),O=gOrder(),cu=gCust
     return blk(n,"כוח: "+esc(st[1]),25,G===1?"סופרסטים, מנוחה 60–90 שנ׳":"תחנות בסבב",org+stations.map((x,i)=>gStation(x,String(i+1),slotOf(x))).join("")+reset("c:"+st[0]+":"),"c");};
   B.f=n=>blk(n,"ליבה",8,"כולם ביחד במעגל: 30 שנ׳ עבודה, 15 שנ׳ מנוחה, 3 סבבים",GFIN.map((r,i)=>gStation(gRef("f:"+i,r),"C"+(i+1),"f:"+i)).join("")+reset("f:"),"f");
   B.r=n=>blk(n,"שחרור",5,"כולם ביחד",`<ol class="gwl"><li><b>כתפיים וחזה</b><span>מתיחה על המוט או בדלת · 30 שנ׳</span></li><li><b>מפשעה וירך אחורית</b><span>30 שנ׳ לכל צד</span></li><li><b>תלייה רפויה</b><span>על המוט · 20–30 שנ׳</span></li></ol>`,"r");
-  let h=`<h2 class="plh">אימון קבוצתי</h2>${pick}${gMap(N,O,sk,st,GR,ST)}`;
+  let h=`<h2 class="plh">אימון קבוצתי</h2>${pick}`;
   O.forEach((k,i)=>{h+=B[k](i+1);});
   const changed=!!SG.order||Object.keys(cu).length>0;
   if(gUndo.length||gRedo.length||changed)h+=`<div class="gundo">${gUndo.length?`<button class="gun">↶ חזור צעד</button>`:""}${gRedo.length?`<button class="gre">צעד קדימה ↷</button>`:""}${changed?`<button class="gorig">חזרה למקור</button>`:""}</div>`;
@@ -3869,7 +3792,7 @@ function gTick(){if(!SG.tm)return;const left=Math.max(0,Math.round((SG.tm.end-Da
   if(left<=0){clearInterval(gIv);SG.tm=null;sgSave();wakeOff();alarmUp("הזמן נגמר");renderSes();}}
 $("sbody").addEventListener("change",e=>{
   if(e.target.id==="gsnd"){const v=e.target.value;SND.set(v);SND.play(v);}});
-function gTogglePick(c){const key=c.classList.contains("gmap")?"mapC":"pickC",H0=c.offsetHeight,closing=!SG[key];if(closing)SG[key]=1;else delete SG[key];sgSave();
+function gTogglePick(c){const H0=c.offsetHeight,closing=!SG.pickC;if(closing)SG.pickC=1;else delete SG.pickC;sgSave();
   c.classList.toggle("gclosed",closing);const H1=c.offsetHeight;
   c.style.boxSizing="border-box";c.style.overflow="hidden";c.style.height=H0+"px";if(!closing)c.classList.add("gfade");void c.offsetHeight;
   c.style.transition="height .38s cubic-bezier(.22,.9,.24,1)";
@@ -3892,8 +3815,6 @@ function gToggle(sec){const host=$("sbody"),B=[...host.querySelectorAll('.gblk[d
 $("sbody").onclick=e=>{const b=e.target.closest("button");
   if(b&&b.id==="gsndp"){SND.play();return;}
   if(!b&&e.target.closest(".gpkh,.gpks")){gTogglePick(e.target.closest(".gpick"));return;}
-  if(!b&&e.target.closest(".gmst")){const k=e.target.closest(".gmst").dataset.goto,y=window.scrollY;if(SG.open!==k){SG.open=k;sgSave();renderSes();window.scrollTo(0,y);}
-    const sec=document.querySelector(`.gblk[data-k="${k}"]`);if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});return;}
   if(!b){const h=e.target.closest(".gbh");if(h&&Date.now()-(window.gDragT||0)>500){const sec=h.closest('.gblk[data-k]');if(sec)gToggle(sec);}return;}$("smsg").hidden=true;const y=window.scrollY,before=gSnap();
   if(b.classList.contains("gun")){const v=gUndo.pop();if(v){gRedo.push(before);gApply(v);}renderSes();window.scrollTo(0,y);return;}
   if(b.classList.contains("gre")){const v=gRedo.pop();if(v){gUndo.push(before);gApply(v);}renderSes();window.scrollTo(0,y);return;}
