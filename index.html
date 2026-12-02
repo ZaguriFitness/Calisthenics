@@ -630,7 +630,9 @@ body.gdragging{overflow:hidden;touch-action:none}
 .gmst{border:1.5px dashed var(--line);border-radius:14px;padding:10px 10px 8px;cursor:pointer;color:var(--ink)}
 .gmh{display:flex;align-items:center;gap:8px}.gmh i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#FF8A1F;color:#111;font-weight:900;font-size:.8rem}
 .gmh b{flex:1;font-size:.98rem}.gmh span{color:var(--muted);font-weight:700;font-size:.78rem;white-space:nowrap}
-.gmsvg{display:block;width:100%;height:auto;margin:6px auto 0;max-width:420px}
+.gmfig{position:relative;width:100%;max-width:420px;margin:6px auto 0;container-type:inline-size}
+.gmsvg{display:block;width:100%;height:100%}
+.gmfig span{position:absolute;transform:translateX(-50%);white-space:nowrap;line-height:1;direction:rtl}
 .gmpart{margin:8px 0 0;font-weight:800;font-size:.8rem;color:var(--muted)}
 .gmt{margin:6px 0 0;font-size:.86rem;line-height:1.45;color:var(--ink)}
 .gmdn{height:18px;width:2px;margin:-6px auto;background:#FF8A1F;position:relative}.gmdn:after{content:"";position:absolute;left:-4px;bottom:-2px;width:6px;height:6px;border-right:2px solid #FF8A1F;border-bottom:2px solid #FF8A1F;transform:rotate(45deg)}
@@ -895,7 +897,7 @@ body.gdragging{overflow:hidden;touch-action:none}
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261201214945";
+const BUILD="20261202131501";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3668,7 +3670,9 @@ let gMapU=0;
 function gMap(N,O,sk,st,GR,ST){
   const G=GR.length,OR="#FF8A1F",u=++gMapU;
   const L_=x=>LAD(gK(x)),nm=x=>{const L=L_(x);return L?lnHe(L.l):"";};
-  const T=(x,y,s,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="${o.fs||11}" font-weight="${o.fw||700}" style="fill:${o.c||"var(--ink)"}">${esc(s)}</text>`;
+  // labels are HTML laid over the drawing, not SVG <text>: iPhone Safari draws Hebrew inside SVG backwards
+  let labs=[];
+  const T=(x,y,s,o={})=>{const fs=o.fs||11;labs.push([x,y-fs*.82,fs,o.fw||700,o.c||"var(--ink)",s]);return "";};
   const man=(x,y,o={})=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${o.s||1})" stroke="${o.c||"currentColor"}" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-19" r="4.6"/><path d="M0-14.4V1${o.up?"M0-11l-6-9M0-11l6-9":"M0-10l-6 7M0-10l6 7"}M0 1l-5 10M0 1l5 10"/></g>`;
   const pic=ref=>{const L=L_(ref);if(!L)return "";const ok=s=>TH.has(thumbKey(s.ex,!!s.ring));
     const s=L.steps.find(s=>ok(s)&&(s.he===L.l||s.he===lnHe(L.l)))||L.steps.filter(ok)[Math.floor(L.steps.filter(ok).length/2)];
@@ -3678,7 +3682,7 @@ function gMap(N,O,sk,st,GR,ST){
     return `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle cx="${x}" cy="${y}" r="${r}" fill="#F6ECDC"/>${src?`<image href="${src}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/>`:""}<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${OR}" stroke-width="2"/>`;};
   const defs=`<defs><marker id="gma${u}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="${OR}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
   const arr=d=>`<path d="${d}" fill="none" stroke="${OR}" stroke-width="2" stroke-linecap="round" marker-end="url(#gma${u})"/>`;
-  const svg=(h,body)=>`<svg class="gmsvg" viewBox="0 0 320 ${h}" role="img">${defs}${body}</svg>`;
+  const svg=(h,body)=>{const L=labs;labs=[];return `<div class="gmfig" style="aspect-ratio:320/${h}"><svg class="gmsvg" viewBox="0 0 320 ${h}" aria-hidden="true">${defs}${body}</svg>${L.map(([x,y,fs,fw,c,t])=>`<span style="left:${(x/3.2).toFixed(2)}%;top:${(y/h*100).toFixed(2)}%;font-size:calc(${fs} * 100cqw / 320);font-weight:${fw};color:${c}">${esc(t)}</span>`).join("")}</div>`;};
   const who=N===3?"מתאמן":"קבוצה";
   // a ring of stations; group i starts at station i and after each set moves on along the arrows
   const ring=(part,label)=>{if(part.length===2){const [a,c]=part,lab=(x,y,j)=>T(x,y,`${who} ${GNAMES[j]}${N>3?` (${GR[j]})`:""}`,{fs:10,c:OR,fw:800})+T(x,y+12,N===3?"מתחיל כאן":"מתחילה כאן",{fs:9,c:OR});
@@ -3698,9 +3702,9 @@ function gMap(N,O,sk,st,GR,ST){
       T(x,y+r+26,`${who} ${GNAMES[j]}${N>3?` (${g})`:""}`,{fs:10,c:OR,fw:800})+T(x,y+r+38,N===3?"מתחיל כאן":"מתחילה כאן",{fs:9,c:OR});maxY=Math.max(maxY,y+r+42);});
     return (label?`<p class="gmpart">${label}</p>`:"")+svg(Math.ceil(maxY+6),b);};
   const D={};
-  D.w=()=>{let b=man(160,88,{c:OR,s:1.15})+T(160,112,"מאמן",{fs:9.5,c:OR});
-    for(let i=0;i<N;i++){const a=(-90+180/N+i*360/N)*Math.PI/180;b+=man(160+118*Math.cos(a),84+44*Math.sin(a));}
-    return [svg(146,b),"כולם במעגל מול המאמן, מלמעלה למטה: צוואר, כתפיים, מרפקים, שורש כף היד, אגן, ברכיים, קרסוליים, וסקוואטים קלים."];};
+  D.w=()=>{let b="";
+    for(let i=0;i<N;i++){const a=(-90+(N%2?0:180/N)+i*360/N)*Math.PI/180;b+=N===1?man(160,70):man(160+115*Math.cos(a),(N>6?90:78)+(N>6?60:40)*Math.sin(a));}
+    return [svg(N===1?96:N>6?166:140,b),`${N===1?"":"כולם במעגל, "}מלמעלה למטה: צוואר, כתפיים, מרפקים, שורש כף היד, אגן, ברכיים, קרסוליים, וסקוואטים קלים.`];};
   D.s=()=>{const ref=gRef("s:"+sk[0],sk[2][sk[2].length-1]),gap=Math.min(30,150/Math.max(1,N-1||1));let b=sta(62,58,ref,30)+T(62,104,nm(ref),{fs:11.5,fw:800});
     for(let i=0;i<N;i++)b+=man(122+i*gap,66,{c:i===0?OR:undefined});
     b+=arr(`M112 46L96 50`)+T(122,90,"מנסה",{fs:9.5,c:OR});
