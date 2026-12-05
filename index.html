@@ -430,6 +430,10 @@ h1,h2,h3,.cat,.ladhead h2,.num,.tab,.track,.prow b{font-family:var(--display)}
 .tgo{--bgc:rgba(255,138,31,.24);--rc:rgba(255,138,31,.24);--fc:var(--accent)}
 .tpa{--bgc:rgba(240,160,40,.22);--rc:rgba(240,160,40,.22);--fc:#E39412}
 .tbt:disabled{opacity:.45;cursor:default}
+.tpre{display:flex;align-items:center;justify-content:center;gap:6px;min-height:1.5em;margin:-10px 0 18px;color:var(--muted);font-weight:700}
+.tpre svg,.tx svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tpre b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tx{display:flex;align-items:center;gap:6px;margin:-12px auto 22px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
 .trow{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:420px;margin:0 auto 20px;padding:12px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-weight:700}
 .trow select{font:inherit;font-weight:600;font-size:16px;color:var(--muted);background:transparent;border:0;text-align:end;max-width:55%}
 .tlbl{max-width:420px;margin:0 auto 6px;font-weight:800;font-size:1.05rem}
@@ -922,7 +926,7 @@ body.gdragging{overflow:hidden;touch-action:none}
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261205124909";
+const BUILD="20261205125413";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3854,33 +3858,40 @@ const TMR=(()=>{const KEY="cal-timer",IT=38;
   function render(){const b=$("tbody");if(!b)return;const run=S.run,paused=run&&!run.end;
     const top=run?`<div class="tring" dir="ltr"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="92"/><circle class="tpr" id="tpr" cx="100" cy="100" r="92" pathLength="1000"/></svg>
         <div class="tmid"><b id="tdig">${fmt(left())}</b><span class="tend${paused?" off":""}" id="tend">${bell}<span>${paused?"":clock(new Date(run.end))}</span></span></div></div>`
-      :`<div class="tpk" dir="ltr"><div class="tband" aria-hidden="true"></div>${col("h",24,"שעות")}${col("m",60,"דק׳")}${col("s",60,"שנ׳")}</div>`;
+      :`<div class="tpk" dir="ltr"><div class="tband" aria-hidden="true"></div>${col("h",24,"שעות")}${col("m",60,"דק׳")}${col("s",60,"שנ׳")}</div><p class="tpre" id="tpre"></p>`;
     const tot=S.h*3600+S.m*60+S.s;
     b.innerHTML=`<h2 class="plh">טיימר</h2>${top}
-      <div class="tbtns"><button class="tbt tcan" id="tcan"${run?"":" disabled"}>ביטול</button>
+      <div class="tbtns"><button class="tbt tcan" id="trst"${run||tot?"":" disabled"}>איפוס</button>
         ${run?`<button class="tbt ${paused?"tgo":"tpa"}" id="tpp">${paused?"המשך":"השהה"}</button>`:`<button class="tbt tgo" id="tgo"${tot?"":" disabled"}>התחל</button>`}</div>
+      ${run?`<button class="tx" id="tcan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>ביטול הטיימר</button>`:""}
       <label class="trow"><span>בסיום הטיימר</span><select id="tsnd" aria-label="צליל בסיום הטיימר">${SND.LIST.map(([id,n])=>`<option value="${id}"${SND.cur===id?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
       ${S.rec.length?`<p class="tlbl">אחרונים</p><ul class="trec">${S.rec.map(t=>`<li><button class="trp" data-t="${t}"><span><b dir="ltr">${fmt(t)}</b><small>${esc(words(t))}</small></span><i>${play}</i></button></li>`).join("")}</ul>`:""}`;
     if(!run)b.querySelectorAll(".tcol").forEach(c=>{const sc=c.querySelector(".tsc");sc.scrollTop=S[c.dataset.u]*IT;curve(sc);wheel(c,sc);});
-    tick();}
+    pre();tick();}
   // the wheel: snaps to a number, the rows above and below turn away like a drum, a tap on a number rolls to it
   function curve(sc){const mid=sc.scrollTop+sc.clientHeight/2;sc.querySelectorAll(".ti").forEach(el=>{const d=(el.offsetTop+IT/2-mid)/IT,a=Math.min(3,Math.abs(d));
     el.style.transform=`rotateX(${(-d*20).toFixed(1)}deg) scale(${(1-a*0.05).toFixed(3)})`;el.style.opacity=(1-a*0.28).toFixed(2);el.classList.toggle("on",a<0.5);});}
   function wheel(c,sc){let t=0,raf=0;
     sc.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;curve(sc);});clearTimeout(t);
       t=setTimeout(()=>{const v=Math.max(0,Math.min(sc.children.length-1,Math.round(sc.scrollTop/IT)));if(S[c.dataset.u]!==v){S[c.dataset.u]=v;save();
-        const g=$("tgo");if(g)g.disabled=!(S.h||S.m||S.s);try{navigator.vibrate&&navigator.vibrate(5)}catch(e){}}},110);},{passive:true});
+        pre();try{navigator.vibrate&&navigator.vibrate(5)}catch(e){}}},110);},{passive:true});
     sc.addEventListener("click",e=>{const it=e.target.closest(".ti");if(it)sc.scrollTo({top:+it.dataset.i*IT,behavior:"smooth"});});}
+  // under the wheels: when a timer started now would end (kept current every second)
+  function pre(){const t=S.h*3600+S.m*60+S.s,e=$("tpre"),g=$("tgo"),z=$("trst");if(g)g.disabled=!t;if(z&&!S.run)z.disabled=!t;
+    if(e)e.innerHTML=t?`${bell}<span>יסתיים ב-<b dir="ltr">${clock(new Date(Date.now()+t*1000))}</b></span>`:"";}
   function start(t){SND.prime();S.run={dur:t,end:Date.now()+t*1000};S.rec=[t,...S.rec.filter(x=>x!==t)].slice(0,6);save();wakeOn();render();}
   function stop(){S.run=null;save();wakeOff();render();}
-  function tick(){const r=S.run;if(!r)return;const l=left();
+  function tick(){const r=S.run;if(!r){if(view==="tmr")pre();return;}const l=left();
     if(r.end&&l<=0){S.run=null;save();wakeOff();alarmUp("הטיימר נגמר");if(view==="tmr")render();return;}
     if(view!=="tmr")return;const d=$("tdig"),p=$("tpr");if(d)d.textContent=fmt(l);if(p)p.style.strokeDashoffset=String(1000*(1-l/r.dur));}
   setInterval(tick,200);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.run&&S.run.end){wakeOn();tick();}});
-  document.addEventListener("click",e=>{if(view!=="tmr")return;const b=e.target.closest("#tgo,#tcan,#tpp,.trp");if(!b||b.disabled)return;
+  document.addEventListener("click",e=>{if(view!=="tmr")return;const b=e.target.closest("#tgo,#tcan,#trst,#tpp,.trp");if(!b||b.disabled)return;
     if(b.id==="tgo")start(S.h*3600+S.m*60+S.s);
     else if(b.id==="tcan")stop();
+    // reset: a running / paused timer goes back to its full time (keeps running or stays paused); on the wheels, back to zero
+    else if(b.id==="trst"){const r=S.run;if(r){if(r.end)r.end=Date.now()+r.dur*1000;else r.left=r.dur;save();render();}
+      else{S.h=S.m=S.s=0;save();render();}}
     else if(b.id==="tpp"){const r=S.run;if(r.end){r.left=left();delete r.end;wakeOff();}else{SND.prime();r.end=Date.now()+r.left*1000;delete r.left;wakeOn();}save();render();}
     else{const t=+b.dataset.t;start(t);}});
   document.addEventListener("change",e=>{if(e.target.id==="tsnd"){SND.set(e.target.value);SND.play(e.target.value);}});
