@@ -883,7 +883,7 @@ body.gdragging{overflow:hidden;touch-action:none}
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261202135747";
+const BUILD="20261205093953";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -1673,11 +1673,15 @@ function frontJ(fr){
 }
 // wall walk for the 3D view: the feet climb the wall one step at a time while the hands walk in toward it
 const SIDE3D={"Wall Walk חלקי":(()=>{const FX=15,wall={k:"wall",x:12,y1:20};
-  // arms straight under the shoulders, body straight from the higher foot to the shoulders; the other foot follows a step behind
-  const fr=(yR,yL)=>{const fR=[FX,yR],fL=[FX,yL],hi=yR<=yL?fR:fL;
-    const hx=FX+Math.sqrt(123*123-(146-hi[1])**2), S=[hx,146], a=Math.atan2(S[1]-hi[1],S[0]-hi[0]), H=[hi[0]+73*Math.cos(a),hi[1]+73*Math.sin(a)];
-    return {H,t:a*180/Math.PI,A:[hx,200],L:fR,L2:fL,kb:[1,1],kb2:[1,1],g:1,pr:[wall]};};
-  return [fr(199,199),fr(168,199),fr(168,168),fr(138,168),fr(138,138),fr(108,138),fr(108,108),fr(80,108),fr(80,80),fr(55,80),fr(55,55)];})(),
+  // shoulders over the middle of the hands, body straight from the higher foot toward them (the other foot a step behind)
+  const hx=y=>FX+Math.sqrt(123*123-(146-y)**2);
+  const fr=(yR,yL,xl,xr)=>{const fR=[FX,yR],fL=[FX,yL],hi=yR<=yL?fR:fL,S=[(xl+xr)/2,146],a=Math.atan2(S[1]-hi[1],S[0]-hi[0]),H=[hi[0]+73*Math.cos(a),hi[1]+73*Math.sin(a)];
+    return {H,t:a*180/Math.PI,A:[xl,200],A2:[xr,200],L:fR,L2:fL,kb:[1,1],kb2:[1,1],g:1,pr:[wall]};};
+  const Y=[199,168,138,108,80,55],K=[];let x=hx(199);K.push(fr(199,199,x,x));
+  for(let i=1;i<Y.length;i++){const y0=Y[i-1],y=Y[i];let x1=Math.min(x,hx(y));   // the hands only ever come in toward the wall
+    if(x1<x-1)K.push(fr(y0,y0,x,x1),fr(y0,y0,x1,x1));else x1=x;
+    K.push(fr(y,y0,x1,x1),fr(y,y,x1,x1));x=x1;}   // one hand in, the other hand, then one foot up, the other foot
+  return K;})(),
  // plank to pike with the feet on a box: the hands walk in one at a time (right, left, right, left...) toward the box
  // while the hips rise, until the hips are over the hands; then they walk back out the same way
  "Elevated Plank to Pike Walk":(()=>{const F=[47,96],pr=[box(22,99.5,40)];
@@ -1737,6 +1741,10 @@ function lerpKeys0(a,b,t){const o={};
         // the same support in both keys: its contact point moves with the hand / foot (rings, walking hands)
         const step=p&&q&&(p.t!==q.t||((p.t==="flat"||p.t==="wall")&&Math.hypot(p.p[0]-q.p[0],p.p[1]-q.p[1],p.p[2]-q.p[2])>6));
         if(p&&q&&!step) o._c[m]=Object.assign({},p,{p:p.p.map((z,i)=>z+(q.p[i]-z)*t),toe:(p.toe||0)+((q.toe||0)-(p.toe||0))*t});
+        // a walking hand (floor to floor): it stays flat and only just clears the floor on its way to the new spot,
+        // the wrist barely moving, instead of letting go and swinging free
+        else if(p&&q&&m[0]==="h"&&p.t==="flat"&&q.t==="flat"){const e=t*t*(3-2*t);
+          o._c[m]=Object.assign({},q,{p:p.p.map((z,i)=>z+(q.p[i]-z)*e+(i===1?4*Math.sin(Math.PI*t):0))});continue;}
         else o._c[m]=(t<0.5?(p||q):(q||p))||null;
         // a step (foot from the floor onto the wall, a walking hand): let go, move free, then land
         if(step) o._st=(o._st||[]).concat(m);
