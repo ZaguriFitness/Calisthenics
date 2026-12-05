@@ -926,7 +926,7 @@ body.gdragging{overflow:hidden;touch-action:none}
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261205125413";
+const BUILD="20261205133218";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -1110,7 +1110,7 @@ function pushups(F,handY,drop,opt){opt=opt||{};
     S1=tri(F,hand,123,54);S2=tri(F,hand,123,22);}
   const pr=[...(opt.pr||[])];
   if(opt.hbox) pr.push(box(hand[0]-6,handY+3.5,40));  // hands on the near edge, body stays outside
-  if(opt.fbox) pr.push(box(F[0]-20,F[1]+3.5,40));
+  if(opt.fbox) pr.push(box(F[0]-36,F[1]+3.5,40));   // toes at the near edge: the shins leave the box straight away
   if(opt.ring) pr.push(ring("W",opt.rlen||55));
   if(opt.fring) pr.push(ring("F",55));
   const fr=S=>{const a=Math.atan2(S[1]-F[1],S[0]-F[0])*180/Math.PI;
@@ -1147,8 +1147,8 @@ function pike(F,W,pr){const H=tri(F,W,73,104), t=Math.atan2(W[1]-H[1],W[0]-H[0])
   const H2=[H[0]+14,H[1]+6], St=[W[0]-6,W[1]-30], t2=Math.atan2(St[1]-H2[1],St[0]-H2[0])*180/Math.PI;
   return [{H,t,A:W,L:F,g:1,pr:pr||[],face:-1},{H:H2,t:t2,A:W,eb:[-1,-0.4],L:F,g:1,pr:pr||[],face:-1}];}
 const PIKE=pike([30,200],[130,200]);
-const PIKE_EL=pike([28,165],[118,200],[box(8,168.5,40)]);
-const PIKE_DEF=pike([28,165],[118,186],[box(8,168.5,40),box(108,189.5,20)]);
+const PIKE_EL=pike([28,165],[118,200],[box(-8,168.5,40)]);
+const PIKE_DEF=pike([28,165],[118,186],[box(-8,168.5,40),box(108,189.5,20)]);
 const HS=(W,e)=>X({H:[W[0],W[1]-104],t:90,A:W,L:[W[0],W[1]-177],g:1},e);
 const HSB=(W,low,e)=>X({H:[W[0]+2,low-50],t:88,A:W,eb:[-1,0],L:[W[0]+3,low-123],g:1},e);
 const WALLR={k:"wall",x:114,y1:10};
@@ -1162,7 +1162,7 @@ const SQUAT={H:[52,165],t:-62,L:[80,200],kb:[1,-0.3],ua:0,fa:0,g:1};
 const POLE={k:"pole",x:130,y1:55,y2:200};
 const LUNGE_B={H:[62,150],t:-90,L:[96,200],kb:[1,-0.2],L2:[22,199],kb2:[0.2,1],A:[64,154],g:1};
 const SPLIT_T={H:[60,132],t:-90,L:[96,200],L2:[22,199],kb2:[0.2,1],A:[62,136],g:1};
-const BENCH=box(2,163.5,40);
+const BENCH=box(-14,163.5,40);   // rear foot (x 22) rests at its near edge: the shin leaves the bench at once
 // arms straight forward for balance, shoulder-width apart (not crossed in front of the chest)
 const ARMSFWD=k=>{for(const [s,sg] of [["L",1],["R",-1]]){const S=k["sh"+s],W=k["wr"+s];k["wr"+s]=[W[0],W[1],S[2]-sg*2];K3.mid(k,s);}};
 const PIS_T={H:[80,127],t:-90,L:[80,200],L2:[110,180],kb2:[1,0],ua:0,fa:0,g:1,post:ARMSFWD};
@@ -1174,7 +1174,7 @@ const NORD=a=>{const K=[80,198],H=add(K,37,a),th=Math.atan2(K[1]-H[1],K[0]-H[0])
   const S=add(H,50,a);return {H,t:a,th,sh:180,A:add(S,54,a+80),g:1,pr:[box(36,186,16,12)]};};
 const HINGE={H:[66,124],t:-22,L:[80,200],kb:[1,-0.3],ua:84,fa:84,g:1};
 const SUPER=(up)=>({H:[100,193-(up?3:0)],t:180+(up?8:0),ua:180+(up?6:0),fa:180+(up?6:0),th:-(up?6:0),sh:-(up?8:0),g:1,face:-1});
-const RHYP=(up)=>({H:[62,150],t:180,A:[18,168],eb:[0,-1],th:up?-4:96,sh:up?-4:96,face:-1,pr:[box(4,157,60)]});
+const RHYP=(up)=>({H:[62,150],t:180,A:[18,168],eb:[0,-1],th:up?-4:96,sh:up?-4:96,face:-1,pr:[box(-2,157,60)]});
 // elbow lever: elbows dug into the belly, forearms vertical, hands under the elbows
 const ELB=(legs,e)=>X({H:[76,163],t:0,ua:160,fa:90,face:-1,g:1,fout:"back"},legs,e);   // fingers toward the feet
 const CALF=(dy,e)=>X({H:[80,127-dy],t:-90,L:[80,200-dy],A:[83,131-dy],g:1,toe:dy>0},e);
@@ -1254,7 +1254,7 @@ function rowPair(base,len,legLen,R0,opt){opt=opt||{};let R=R0;
 const ROW_UP=rowPair([150,200],123,73,[133,66]);
 const ROW_BK=rowPair([135,163],87,37,[118,112],{extra:{}});
 const ROW_ST=rowPair([165,200],123,73,[105,132]);
-const ROW_FE=rowPair([170,165],123,73,[100,118],{pr:[box(150,168.5,40)]});
+const ROW_FE=rowPair([170,165],123,73,[100,118],{pr:[box(165,168.5,40)]});
 const RROW=(base,R,opt)=>rowPair(base,123,73,R,X(opt,{ring:true}));
 
 // ---------- core with rings / misc ----------
@@ -1374,7 +1374,7 @@ const ILL={
  "Pseudo Planche Push-Up":PPL,
  // feet on a box, hands on parallettes: from a pike the head dives forward and down past the hands, the hips come down
  // and the body ends straight, shoulders far ahead of the hands with bent elbows (a pseudo planche lean); then back to the pike
- "Elevated Dive Bomber Push-Up":(()=>{const F=[28,165],W=[118,186],pr=[box(8,168.5,40),PAR(118,186)];
+ "Elevated Dive Bomber Push-Up":(()=>{const F=[28,165],W=[118,186],pr=[box(-8,168.5,40),PAR(118,186)];
    const at=(S,e)=>{const H=tri(F,S,73,50),t=Math.atan2(S[1]-H[1],S[0]-H[0])*180/Math.PI;return X({H,t,A:W,L:F,g:1,pr},e);};
    const end=onC(F,123,172), a=Math.atan2(end[1]-F[1],end[0]-F[0])*180/Math.PI;
    return [at([121,134],{label:"פייק, רגליים על ארגז"}),X({H:[100,152],t:25,A:W,L:F,g:1,pr,eb:[-1,-0.6]},{label:"הראש צולל קדימה ונמוך, מרפקים מתכופפים"}),
@@ -1501,11 +1501,11 @@ const ILL={
  "Wrist Prep — חימום שורש כף היד":[
    {H:[83,163],t:Math.atan2(146-163,130-83)*180/Math.PI,A:[130,200],th:90,sh:180,g:1,label:"על ארבע"},
    {H:[95,165],t:Math.atan2(150-165,142-95)*180/Math.PI,A:[130,200],th:108.9,sh:180,g:1,label:"העברת משקל קדימה"}],
- "Box Pike Hold — רגליים על ארגז":[{H:[120,96],t:90,A:[120,200],L:[47,96],g:1,pr:[box(22,99.5,40)],label:"החזקה, אגן מעל הכתפיים"}],
- "Elevated Plank to Pike Walk":(()=>{const F=[47,96],pr=[box(22,99.5,40)],a=Math.atan2(146-96,Math.sqrt(123*123-50*50)),S=[47+123*Math.cos(a),146];
+ "Box Pike Hold — רגליים על ארגז":[{H:[132,96],t:90,A:[132,200],L:[59,96],g:1,pr:[box(22,99.5,40)],label:"החזקה, אגן מעל הכתפיים"}],
+ "Elevated Plank to Pike Walk":(()=>{const F=[59,96],pr=[box(22,99.5,40)],a=Math.atan2(146-96,Math.sqrt(123*123-50*50)),S=[59+123*Math.cos(a),146];
    const PW=(x,lb)=>{const W=[x,200],H=tri(F,W,73,104);return {H,t:Math.atan2(W[1]-H[1],W[0]-H[0])*180/Math.PI,A:W,L:F,g:1,pr,label:lb};};
-   return [{H:add(F,73,a*180/Math.PI),t:a*180/Math.PI,A:[S[0],200],L:F,g:1,pr,label:"שכיבת סמיכה, רגליים על ארגז"},PW(140,"הליכה עם הידיים לאחור"),{H:[120,96],t:90,A:[120,200],L:F,g:1,pr,label:"אגן מעל הידיים"}];})(),
- "Elevated Pike Shoulder Taps":[{H:[120,96],t:90,A:[120,200],L:[47,96],g:1,pr:[box(22,99.5,40)],label:"פייק על ארגז"},{H:[122,96],t:90,A:[120,200],A2:[116,160],eb2:[1,0],L:[47,96],g:1,pr:[box(22,99.5,40)],post:k=>K3.tap(k,"R",[-6,-3],[-6,-18]),label:"נגיעה בכתף הנגדית"}],
+   return [{H:add(F,73,a*180/Math.PI),t:a*180/Math.PI,A:[S[0],200],L:F,g:1,pr,label:"שכיבת סמיכה, רגליים על ארגז"},PW(152,"הליכה עם הידיים לאחור"),{H:[132,96],t:90,A:[132,200],L:F,g:1,pr,label:"אגן מעל הידיים"}];})(),
+ "Elevated Pike Shoulder Taps":[{H:[132,96],t:90,A:[132,200],L:[59,96],g:1,pr:[box(22,99.5,40)],label:"פייק על ארגז"},{H:[134,96],t:90,A:[132,200],A2:[128,160],eb2:[1,0],L:[59,96],g:1,pr:[box(22,99.5,40)],post:k=>K3.tap(k,"R",[-6,-3],[-6,-18]),label:"נגיעה בכתף הנגדית"}],
  "Back-to-Wall Handstand — גב לקיר":[
    // facing the wall a step away: lunge, hands down ~20 cm from the wall, the back leg kicks up behind, the hips come
    // over the hands with the kicking leg leading, and both heels come to rest on the wall (back to the wall)
@@ -1581,7 +1581,7 @@ const ILL={
  "Ring Row — גוף זקוף":RROW([150,200],[133,66]),
  "Ring Row — 45°":RROW([160,200],[118,100]),
  "Ring Row — גוף מקביל":RROW([170,200],[100,150]),
- "Feet-Elevated Ring Row":RROW([170,165],[100,118],{pr:[box(150,168.5,40)]}),
+ "Feet-Elevated Ring Row":RROW([170,165],[100,118],{pr:[box(165,168.5,40)]}),
  "Archer Ring Row":(()=>{const r=RROW([165,200],[105,132]);return [X(r[0],{post:ARCH0}),X(r[1],{post:ARCH1,label:"משיכה לצד אחד"})];})(),
  // one ring (the two tied together) in front of the middle of the chest, one hand on it, the free hand on the hip
  "One-Arm Ring Row":(()=>{const r=RROW([165,200],[105,132]),one=(fr,st)=>X(fr,{pr:[ring("W",60)].map(q=>X(q,{one:"L"})),post:k=>{K3.z(k,{wrL:5});if(st) K3.mid(k,"L"); else k.wrL=[k.wrL[0]+5,k.wrL[1]+7,k.wrL[2]];ONEFREE(k);}});
@@ -1727,13 +1727,13 @@ const SIDE3D={"Wall Walk חלקי":(()=>{const FX=15,wall={k:"wall",x:12,y1:20};
   return K;})(),
  // plank to pike with the feet on a box: the hands walk in one at a time (right, left, right, left...) toward the box
  // while the hips rise, until the hips are over the hands; then they walk back out the same way
- "Elevated Plank to Pike Walk":(()=>{const F=[47,96],pr=[box(22,99.5,40)];
+ "Elevated Plank to Pike Walk":(()=>{const F=[59,96],pr=[box(22,99.5,40)];
   const fr=(xl,xr)=>{const m=(xl+xr)/2,W=[m,200];let H,t;
     // the hips rise step by step: from the straight plank line to hips over the hands, the shoulders staying over the hands
-    const t0=Math.atan2(146-96,Math.sqrt(123*123-50*50))*180/Math.PI,u=Math.max(0,Math.min(1,(159-m)/(159-120))),e=u*u*(3-2*u);
+    const t0=Math.atan2(146-96,Math.sqrt(123*123-50*50))*180/Math.PI,u=Math.max(0,Math.min(1,(P0-m)/(P0-132))),e=u*u*(3-2*u);
     t=t0+(90-t0)*e;const S=[m,146],H0=add(S,-50,t);H=H0;
     return {H,t,A:[xl,200],A2:[xr,200],L:F,g:1,pr,sg:1};};   // (belly toward the floor / box all the way)
-  const P0=159,xs=[P0,149,139,129,120],seq=[[P0,P0]];
+  const P0=Math.round(F[0]+Math.sqrt(123*123-50*50)),xs=[P0,P0-10,P0-20,P0-30,132],seq=[[P0,P0]];
   for(let i=1;i<xs.length;i++){seq.push([xs[i-1],xs[i]]);seq.push([xs[i],xs[i]]);}
   const back=seq.slice(0,-1).reverse().map(([l,r])=>[r,l]);   // walking out: the other hand leads
   return [...seq,...back].map(([l,r])=>fr(l,r));})()};
