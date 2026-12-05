@@ -922,7 +922,7 @@ body.gdragging{overflow:hidden;touch-action:none}
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261205100543";
+const BUILD="20261205124909";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -2820,6 +2820,8 @@ const famRef=([t,l])=>{const ti=TR().findIndex(x=>x.name===t);if(ti<0)return nul
 const famOf=(ti,li)=>{const t=TR()[ti].name,l=TR()[ti].ladders[li]?TR()[ti].ladders[li].name:"";
   const f=FAM.findIndex(F=>F.L.some(([a,b])=>a===t&&(b===l||b==="*")));return f<0?0:f;};
 const SKILLNAME={"עמידת ידיים":["עמידת ידיים","Handstand"]};
+// the picture on a whole-track card: the skill itself (not whatever step sits in the middle, e.g. a bail that ends standing)
+const CARDEX={"עמידת ידיים":"Freestanding Handstand","דיפס":"Parallel Bar Dip","Muscle-Up":"Strict Bar Muscle-Up","L-Sit / V-Sit":"L-Sit","סקוואטים ותרגילים על רגל אחת":"Pistol Squat"};
 let lv=(()=>{try{return JSON.parse(localStorage.getItem("cal-libview")||"null")||{v:"home",f:0}}catch(e){return {v:"home",f:0}}})();
 const saveLv=()=>{try{localStorage.setItem("cal-libview",JSON.stringify(lv))}catch(e){}};
 // the ladder (or chapters) on screen
@@ -2859,7 +2861,7 @@ function cardState(T,L){const P=prog(),steps=(L?[L]:T.ladders).flatMap(x=>x.step
 function renderFam(){const F=FAM[lv.f];$("famname").textContent=F.n;$("famdesc").textContent=F.d;wheelSvg($("wheel2"),lv.f,true);
   $("lcards").innerHTML=F.L.map(r=>{const q=famRef(r);if(!q)return "";const T=TR()[q.ti],L=q.li<0?null:T.ladders[q.li];
     const he=L?lnHe(L.name):(SKILLNAME[T.name]||[T.name])[0],en=L?lnEn(L.name):(SKILLNAME[T.name]||["",""])[1];
-    const steps=L?L.steps:T.ladders.flatMap(x=>x.steps),rep=steps[Math.min(steps.length-1,Math.floor(steps.length*0.55))];
+    const steps=L?L.steps:T.ladders.flatMap(x=>x.steps),nmEn=L?lnEn(L.name):"",rep=steps.find(x=>x.ex===(L?CARDEX[L.name]:CARDEX[T.name]))||(L&&steps.filter(x=>!/Band|Negative|Assisted|Raise|Progression/i.test(x.ex)).find(x=>x.en===nmEn||x.ex===nmEn||x.ex==="Full "+nmEn))||steps[Math.min(steps.length-1,Math.floor(steps.length*0.55))];
     const sub=L?"":`${T.ladders.length} פרקים`;
     return `<button class="lcard" data-ti="${q.ti}" data-li="${q.li}"><span class="lthumb ill">${thumb(rep)}</span><span class="ltxt"><b>${esc(he)}</b>${en?`<small dir="ltr">${esc(en)}</small>`:""}${sub?`<em>${sub}</em>`:""}</span>${(c=>`<span class="lstat">${ringSvg(c.pct*c.n,c.n)}<small>שלב ${c.cur}</small></span>`)(cardState(T,L))}</button>`;}).join("");}
 function renderNext(){let x=null;try{x=JSON.parse(localStorage.getItem("cal-last")||"null")}catch(e){}
