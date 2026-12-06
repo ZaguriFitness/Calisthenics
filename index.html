@@ -644,6 +644,11 @@ body.gdragging{overflow:hidden;touch-action:none}
 .pwho::-webkit-scrollbar{display:none}
 .pw{font:inherit;font-weight:800;flex:none;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
 .pw.on{background:#FF8A1F;border-color:#FF8A1F;color:#111}
+.pwc{flex:none;display:flex;align-items:center;border-radius:999px;border:1.5px solid var(--line)}
+.pwc .pw{border:0;padding-inline-end:6px}
+.pwc.on{background:#FF8A1F;border-color:#FF8A1F}
+.pwx{font:inherit;flex:none;width:30px;height:30px;margin-inline-end:4px;border-radius:50%;border:0;background:rgba(127,127,127,.18);color:var(--ink);font-size:.8rem;font-weight:900;display:grid;place-items:center;cursor:pointer;padding:0}
+.pwc.on .pwx{background:rgba(0,0,0,.18);color:#111}
 .pw.add{border-style:dashed;color:#FF8A1F;border-color:rgba(255,138,31,.6)}
 #trwrap{margin-top:18px}
 .plbk{margin-top:22px}
@@ -942,7 +947,7 @@ body.gdragging{overflow:hidden;touch-action:none}
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261206223234";
+const BUILD="20261206224030";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -2961,10 +2966,21 @@ PL.list.forEach(p=>{p.items=(p.items||[]).map(it=>typeof it==="string"?plDefault
 const plHas=(p,ex)=>p.items.some(it=>it.ex===ex);
 let plPick=-1,plOpen=null,plAdding=false;
 let plWho=(()=>{try{return localStorage.getItem("cal-plan-who")||""}catch(e){return ""}})();
+// the "אני" chip can be removed (X on it); then the plans are only the trainees'
+let plNoMe=(()=>{try{return localStorage.getItem("cal-plan-nome")==="1"}catch(e){return false}})();
+const plNoMeSave=()=>{try{localStorage.setItem("cal-plan-nome",plNoMe?"1":"")}catch(e){}};
+// remove a person from the plans row: their plans go with them
+function plRemove(id){
+  if(id===""){const n=PL.list.filter(p=>!p.who).length;
+    if(!confirm(n?`להוריד את "אני"? ${n===1?"התוכנית שלך תימחק":`${n} התוכניות שלך יימחקו`}.`:`להוריד את "אני"?`))return;
+    PL.list=PL.list.filter(p=>p.who);plNoMe=true;plNoMeSave();}
+  else{const tr=trById(id);if(!tr||!confirm(`למחוק את ${tr.name}? התוכניות שלו יימחקו גם.`))return;
+    CO.trainees=CO.trainees.filter(x=>x!==tr);CO.ses.present=CO.ses.present.filter(x=>x!==tr.id);PL.list=PL.list.filter(p=>p.who!==tr.id);csave();}
+  plSave();plWho="";plWhoSave();plOpen=null;plAdding=false;renderPlan();}
 const plWhoSave=()=>{try{localStorage.setItem("cal-plan-who",plWho)}catch(e){}};
 const plOwner=p=>{const t=p.who&&CO.trainees.find(x=>x.id===p.who);return t?t.name:"";};
 const plLabel=p=>plOwner(p)?`${p.name} · ${plOwner(p)}`:p.name;
-const plNew=(name,who)=>{const p={id:"p"+Date.now().toString(36),name:name||"תוכנית אימון",items:[],who:who==null?plWho:who};PL.list.push(p);plSave();return p;};
+const plNew=(name,who)=>{const p={id:"p"+Date.now().toString(36),name:name||"תוכנית אימון",items:[],who:who==null?plWho:who};if(!p.who&&plNoMe){plNoMe=false;plNoMeSave();}PL.list.push(p);plSave();return p;};
 function planBox(s,i){
   const inP=PL.list.filter(p=>plHas(p,s.ex));
   const tags=inP.map(p=>`<span class="pltag">✓ בתוכנית: ${esc(plLabel(p))} <button class="plrm" data-i="${i}" data-p="${p.id}" aria-label="הוצאה מהתוכנית">✕</button></span>`).join("");
@@ -2991,6 +3007,8 @@ function planClick(b){
 const stepByEx=ex=>{for(const L of LADS){const i=L.steps.findIndex(s=>s.ex===ex);if(i>=0)return {L,i,s:L.steps[i]};}return null;};
 function renderPlan(){
   if(plWho&&!CO.trainees.some(t=>t.id===plWho))plWho="";
+  if(!plWho&&plNoMe&&CO.trainees.length)plWho=CO.trainees[0].id;
+  const nobody=!plWho&&plNoMe;
   const mine=PL.list.filter(p=>(p.who||"")===plWho);
   if(plOpen&&!mine.some(p=>p.id===plOpen))plOpen=null;
   if(!plOpen&&mine.length===1)plOpen=mine[0].id;
@@ -3008,9 +3026,9 @@ function renderPlan(){
   if(plRun){renderRun();return;}
   const who=plWho?trById(plWho):null;
   $("plbody").innerHTML=`<h2 class="plh">תוכניות אימון</h2>
-    <div class="pwho"><button class="pw${plWho?"":" on"}" data-who="">אני</button>${CO.trainees.map(t=>`<button class="pw${plWho===t.id?" on":""}" data-who="${esc(t.id)}">${esc(t.name)}</button>`).join("")}<button class="pw add" data-who="+">+ מתאמן</button></div>
-    ${mine.map(card).join("")}
-    ${plAdding?`<form id="plnewf" class="plnewf"><input id="plnewn" placeholder="שם התוכנית החדשה" autocomplete="off" aria-label="שם התוכנית החדשה" enterkeyhint="done">
+    <div class="pwho">${plNoMe?"":`<span class="pwc${plWho?"":" on"}"><button class="pw${plWho?"":" on"}" data-who="">אני</button><button class="pwx" data-rm="" aria-label="להוריד את אני">✕</button></span>`}${CO.trainees.map(t=>`<span class="pwc${plWho===t.id?" on":""}"><button class="pw${plWho===t.id?" on":""}" data-who="${esc(t.id)}">${esc(t.name)}</button><button class="pwx" data-rm="${esc(t.id)}" aria-label="למחוק את ${esc(t.name)}">✕</button></span>`).join("")}<button class="pw add" data-who="+">+ מתאמן</button></div>
+    ${nobody?"":mine.map(card).join("")}
+    ${nobody?"":plAdding?`<form id="plnewf" class="plnewf"><input id="plnewn" placeholder="שם התוכנית החדשה" autocomplete="off" aria-label="שם התוכנית החדשה" enterkeyhint="done">
       <div><button class="plok">יצירה</button><button type="button" class="plnewx">ביטול</button></div></form>`
       :`<button class="plplus" aria-label="תוכנית חדשה">+</button>`}`;
   if(plAdding){const i=$("plnewn");if(i)i.focus();}
@@ -3020,6 +3038,7 @@ function renderPlan(){
   // the selected trainee's details (levels on each ladder, notes) under their plans; backup at the bottom
   $("trwrap").hidden=!plWho;renderTr();}
 $("plbody").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=PL.list.find(q=>q.id===b.dataset.p);
+  if(b.dataset.rm!=null){plRemove(b.dataset.rm);return;}
   if(b.dataset.who!=null){if(b.dataset.who==="+"){const n=(prompt("שם המתאמן החדש")||"").trim();if(!n)return;const t={id:uid(),name:n,note:"",lv:{},grp:false};CO.trainees.push(t);csave();plWho=t.id;}
     else plWho=b.dataset.who;plWhoSave();plOpen=null;plAdding=false;renderPlan();return;}
   if(b.classList.contains("pltog")){plOpen=plOpen===p.id?null:p.id;}
@@ -3313,8 +3332,7 @@ $("trlist").onclick=e=>{
     if(d==="x")delete tr.lv[k];else{const i=Math.max(0,Math.min(L.steps.length-1,lvIdx(tr,k)+(+d)));tr.lv[k]=L.steps[i].ex;if(tr.streak)delete tr.streak[k];}
     csave();renderTr();return;}
   const b=e.target.closest(".del");if(!b)return;const d=b.closest(".tr2"),tr=trById(d.dataset.id);
-  if(!tr||!confirm(`למחוק את ${tr.name}?`))return;
-  CO.trainees=CO.trainees.filter(x=>x!==tr);CO.ses.present=CO.ses.present.filter(x=>x!==tr.id);PL.list.forEach(p=>{if(p.who===tr.id)p.who="";});plSave();csave();plWho="";plWhoSave();renderPlan();
+  plRemove(tr.id);
 };
 $("exp").onclick=async()=>{
   const txt=JSON.stringify({app:"calisthenics-coach",v:1,data:{trainees:CO.trainees,log:CO.log,plans:PL.list}},null,1);
