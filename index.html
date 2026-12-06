@@ -527,6 +527,21 @@ h1,h2,h3,.cat,.ladhead h2,.num,.tab,.track,.prow b{font-family:var(--display)}
 .vbox[aria-pressed="true"]{background:#FF8A1F;border-color:#FF8A1F;box-shadow:0 4px 14px rgba(255,128,20,.35)}
 .step>.num{display:none!important}
 /* ---- new library: family wheel → ladder cards → ladder ---- */
+/* ---- home: family picture cards (anatomy model, the family's muscles lit) ---- */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 12px}
+.fcard{position:relative;display:block;padding:0;margin:0;font:inherit;text-align:start;aspect-ratio:9/10;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:#050505;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,border-color .2s}
+.fcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.fcard::after{content:"";position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,0));pointer-events:none}
+.fcard.fc-skill{grid-column:1/-1;aspect-ratio:2/1}
+.fcard.fc-skill img{object-position:50% 40%}
+.fct{position:absolute;z-index:1;inset-inline-start:16px;bottom:14px;display:grid;gap:2px;color:#fff}
+.fct b{font-size:1.45rem;font-weight:900;line-height:1.05;letter-spacing:-.01em}
+.fct small{font-size:.7rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.72);text-align:start}
+.fcard:active{transform:scale(.97);border-color:#FF8A1F}
+@media (hover:hover){.fcard:hover{border-color:rgba(255,138,31,.6)}}
+.fhero{height:150px;border-radius:22px;overflow:hidden;background:#050505;border:1px solid rgba(255,255,255,.09);margin:0 0 12px}
+.fhero img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block}
+.fhero img.fh-skill{object-position:50% 45%}
 .wheelwrap{display:flex;justify-content:center;margin:6px 0 10px}
 .wheel{width:min(86vw,340px);height:auto;display:block;overflow:visible}
 .wheel.mini{width:min(46vw,170px)}
@@ -878,7 +893,7 @@ body.gdragging{overflow:hidden;touch-action:none}
   <div id="lhome">
     <div class="qrow"><input id="q" class="search" type="search" placeholder="חיפוש תרגיל" autocomplete="off" aria-label="חיפוש תרגיל"><button id="fbtn" class="fbtn" type="button" aria-label="סינון תרגילים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>סינון</span></button></div>
     <ul class="qres" id="qres" hidden></ul>
-    <div class="wheelwrap"><svg class="wheel" id="wheel" viewBox="-160 -160 320 320" direction="ltr" role="list" aria-label="משפחות התרגילים"></svg></div>
+    <div class="fgrid" id="fgrid" role="list" aria-label="משפחות התרגילים"></div>
     <div id="nextcard"></div>
   </div>
 
@@ -892,6 +907,7 @@ body.gdragging{overflow:hidden;touch-action:none}
   <div id="lfam" hidden>
     <div class="vhead"><button class="back" data-back="home" aria-label="חזרה">→</button><h2 id="famname"></h2></div>
     <div class="wheelwrap mini"><svg class="wheel mini" id="wheel2" viewBox="-160 -160 320 320" direction="ltr"></svg></div>
+    <div class="fhero" id="fhero" aria-hidden="true"></div>
     <p class="famdesc" id="famdesc"></p>
     <div class="lcards" id="lcards"></div>
   </div>
@@ -926,7 +942,7 @@ body.gdragging{overflow:hidden;touch-action:none}
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261205133218";
+const BUILD="20261206223234";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -1901,7 +1917,7 @@ function loadModel(){
   const img=src=>new Promise((res,rej)=>{const t=new T.TextureLoader().load(base+src,res,undefined,rej);});
   modelP=Promise.all([fetch(base+"anatomy.json?v=4").then(r=>{if(!r.ok)throw 0;return r.json();}),
       fetch(base+"anatomy.bin?v=4").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}),
-      img("anatomy_color.jpg"),img("anatomy_normal.jpg"),img("anatomy_groups.png")])
+      img("anatomy_color.jpg"),img("anatomy_normal.jpg"),img("anatomy_groups.png?v=5")])
     .then(([meta,buf,col,nor,grp])=>{
       const n=meta.nv,o=meta.off,b=meta.bmin,s=meta.scale;
       const pq=new Uint16Array(buf,o[0],n*3),nq=new Int8Array(buf,o[1],n*3),uq=new Uint16Array(buf,o[2],n*2),
@@ -2862,7 +2878,12 @@ const ringSvg=(a,b)=>{const r=17,C=2*Math.PI*r,p=b?Math.max(0,Math.min(1,a/b)):0
 function cardState(T,L){const P=prog(),steps=(L?[L]:T.ladders).flatMap(x=>x.steps),n=steps.length;
   const done=steps.filter(x=>P[x.ex]).length,first=steps.findIndex(x=>!P[x.ex]);
   return {cur:first<0?n:first+1,pct:done/n,n};}
-function renderFam(){const F=FAM[lv.f];$("famname").textContent=F.n;$("famdesc").textContent=F.d;wheelSvg($("wheel2"),lv.f,true);
+// home: a big picture card per family (the muscles it trains lit up on the anatomy model), skills across the full width
+const FORDER=[1,0,2,3,4];
+function renderFGrid(){$("fgrid").innerHTML=FORDER.map(i=>{const F=FAM[i];
+  return `<button class="fcard fc-${F.img}" data-f="${i}" role="listitem"><img src="media/fam/${F.img}.webp" alt="" decoding="async"><span class="fct"><b>${esc(F.n)}</b><small dir="ltr">${esc(F.en)}</small></span></button>`;}).join("");}
+$("fgrid").onclick=e=>{const b=e.target.closest(".fcard");if(b) pickFam(+b.dataset.f);};
+function renderFam(){const F=FAM[lv.f];$("famname").textContent=F.n;$("famdesc").textContent=F.d;$("fhero").innerHTML=`<img src="media/fam/${F.img}.webp" alt="" class="fh-${F.img}">`;wheelSvg($("wheel2"),lv.f,true);
   $("lcards").innerHTML=F.L.map(r=>{const q=famRef(r);if(!q)return "";const T=TR()[q.ti],L=q.li<0?null:T.ladders[q.li];
     const he=L?lnHe(L.name):(SKILLNAME[T.name]||[T.name])[0],en=L?lnEn(L.name):(SKILLNAME[T.name]||["",""])[1];
     const steps=L?L.steps:T.ladders.flatMap(x=>x.steps),nmEn=L?lnEn(L.name):"",rep=steps.find(x=>x.ex===(L?CARDEX[L.name]:CARDEX[T.name]))||(L&&steps.filter(x=>!/Band|Negative|Assisted|Raise|Progression/i.test(x.ex)).find(x=>x.en===nmEn||x.ex===nmEn||x.ex==="Full "+nmEn))||steps[Math.min(steps.length-1,Math.floor(steps.length*0.55))];
@@ -2871,9 +2892,9 @@ function renderFam(){const F=FAM[lv.f];$("famname").textContent=F.n;$("famdesc")
 function renderNext(){let x=null;try{x=JSON.parse(localStorage.getItem("cal-last")||"null")}catch(e){}
   const T=x&&TR()[x.t],steps=T?(x.l<0?T.ladders.flatMap(L=>L.steps):(T.ladders[x.l]||{steps:[]}).steps):[],s=steps[x?x.i:-1];
   $("nextcard").innerHTML=s?`<button class="nextc" id="nextgo"><span class="lthumb ill">${thumb(s)}</span><span class="ltxt"><small>להמשיך מאיפה שעצרת</small><b dir="ltr">${esc(s.en||s.ex)}</b>${s.he?`<em>${esc(s.he)}</em>`:""}</span><span class="gobtn">המשך ▶</span></button>`
-    :`<p class="wheelhint">בוחרים משפחה בגלגל כדי להתחיל</p>`;}
+    :`<p class="wheelhint">בוחרים משפחה כדי להתחיל</p>`;}
 function showLib(v){if(v==="filt"&&!fActive())v="home";lv.v=v;saveLv();$("lfilt").hidden=v!=="filt";if(v==="filt")renderFilt();$("lhome").hidden=v!=="home";$("lfam").hidden=v!=="fam";$("llad").hidden=v!=="lad";
-  if(v==="home"){hsel=-1;wheelSvg($("wheel"),-1);renderNext();TD.stop();}
+  if(v==="home"){hsel=-1;renderFGrid();renderNext();TD.stop();}
   if(v==="fam"){renderFam();TD.stop();}
   if(v==="lad") renderRail();
   // iPhone can ignore one scroll call while the page is still gliding: repeat it a few times
@@ -2883,7 +2904,7 @@ const pickFam=f=>{lv.f=f;showLib("fam");};
 // home wheel: tapping a slice opens that family
 let hsel=-1;
 const tapSeg=(id,f)=>{hsel=-1;pickFam(f);};   // one tap opens the family
-["wheel","wheel2"].forEach(id=>{$(id).onclick=e=>{const g=e.target.closest(".wseg");if(g) tapSeg(id,+g.dataset.f);};
+["wheel2"].forEach(id=>{$(id).onclick=e=>{const g=e.target.closest(".wseg");if(g) tapSeg(id,+g.dataset.f);};
   $(id).onkeydown=e=>{const g=e.target.closest(".wseg");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tapSeg(id,+g.dataset.f);}};});
 $("lcards").onclick=e=>{const b=e.target.closest(".lcard");if(!b)return;st.t=+b.dataset.ti;st.l=+b.dataset.li;st.open=-1;save();showLib("lad");};
 $("nextcard").onclick=e=>{if(!e.target.closest("#nextgo"))return;let x=null;try{x=JSON.parse(localStorage.getItem("cal-last"))}catch(_){}
