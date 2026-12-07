@@ -527,6 +527,21 @@ h1,h2,h3,.cat,.ladhead h2,.num,.tab,.track,.prow b{font-family:var(--display)}
 .vbox[aria-pressed="true"]{background:#FF8A1F;border-color:#FF8A1F;box-shadow:0 4px 14px rgba(255,128,20,.35)}
 .step>.num{display:none!important}
 /* ---- new library: family wheel → ladder cards → ladder ---- */
+/* ---- screen transitions ---- */
+@keyframes vInF{from{opacity:0;transform:translate3d(-28px,0,0)}to{opacity:1;transform:none}}
+@keyframes vInB{from{opacity:0;transform:translate3d(28px,0,0)}to{opacity:1;transform:none}}
+@keyframes vInU{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+.vin-f{animation:vInF .34s cubic-bezier(.22,.8,.24,1)}
+.vin-b{animation:vInB .34s cubic-bezier(.22,.8,.24,1)}
+.vin-u{animation:vInU .3s cubic-bezier(.22,.8,.24,1)}
+@keyframes mFade{from{opacity:0}to{opacity:1}}
+@keyframes mUp{from{transform:translate3d(0,100%,0)}to{transform:none}}
+@keyframes mDown{from{transform:none}to{transform:translate3d(0,100%,0)}}
+.modal:not([hidden]){animation:mFade .25s ease}
+.modal:not([hidden]) .mcard{animation:mUp .36s cubic-bezier(.2,.85,.25,1)}
+.modal.out{animation:mFade .23s ease reverse forwards;pointer-events:none}
+.modal.out .mcard{animation:mDown .23s cubic-bezier(.4,0,.8,.4) forwards}
+@media (prefers-reduced-motion:reduce){.vin-f,.vin-b,.vin-u,.modal:not([hidden]),.modal:not([hidden]) .mcard,.modal.out,.modal.out .mcard{animation-duration:.01s!important}}
 /* ---- home: family picture cards (anatomy model, the family's muscles lit) ---- */
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 12px}
 .fcard{position:relative;display:block;padding:0;margin:0;font:inherit;text-align:start;aspect-ratio:9/10;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:#050505;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,border-color .2s}
@@ -947,7 +962,7 @@ body.gdragging{overflow:hidden;touch-action:none}
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261207203258";
+const BUILD="20261207212621";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -2898,7 +2913,9 @@ function renderNext(){let x=null;try{x=JSON.parse(localStorage.getItem("cal-last
   const T=x&&TR()[x.t],steps=T?(x.l<0?T.ladders.flatMap(L=>L.steps):(T.ladders[x.l]||{steps:[]}).steps):[],s=steps[x?x.i:-1];
   $("nextcard").innerHTML=s?`<button class="nextc" id="nextgo"><span class="lthumb ill">${thumb(s)}</span><span class="ltxt"><small>להמשיך מאיפה שעצרת</small><b dir="ltr">${esc(s.en||s.ex)}</b>${s.he?`<em>${esc(s.he)}</em>`:""}</span><span class="gobtn">המשך ▶</span></button>`
     :`<p class="wheelhint">בוחרים משפחה כדי להתחיל</p>`;}
-function showLib(v){if(v==="filt"&&!fActive())v="home";lv.v=v;saveLv();$("lfilt").hidden=v!=="filt";if(v==="filt")renderFilt();$("lhome").hidden=v!=="home";$("lfam").hidden=v!=="fam";$("llad").hidden=v!=="lad";
+const LDEP={home:0,filt:1,fam:1,lad:2},LEL={home:"lhome",filt:"lfilt",fam:"lfam",lad:"llad"};
+function showLib(v){if(v==="filt"&&!fActive())v="home";const pv=lv.v;lv.v=v;
+  if(pv!==v)setTimeout(()=>vfx($(LEL[v]),LDEP[v]>LDEP[pv]?"f":LDEP[v]<LDEP[pv]?"b":"u"));saveLv();$("lfilt").hidden=v!=="filt";if(v==="filt")renderFilt();$("lhome").hidden=v!=="home";$("lfam").hidden=v!=="fam";$("llad").hidden=v!=="lad";
   if(v==="home"){hsel=-1;renderFGrid();renderNext();TD.stop();}
   if(v==="fam"){renderFam();TD.stop();}
   if(v==="lad") renderRail();
@@ -3040,12 +3057,12 @@ function renderPlan(){
 $("plbody").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=PL.list.find(q=>q.id===b.dataset.p);
   if(b.dataset.rm!=null){plRemove(b.dataset.rm);return;}
   if(b.dataset.who!=null){if(b.dataset.who==="+"){const n=(prompt("שם המתאמן החדש")||"").trim();if(!n)return;const t={id:uid(),name:n,note:"",lv:{},grp:false};CO.trainees.push(t);csave();plWho=t.id;}
-    else plWho=b.dataset.who;plWhoSave();plOpen=null;plAdding=false;renderPlan();return;}
+    else plWho=b.dataset.who;plWhoSave();plOpen=null;plAdding=false;renderPlan();vfx($("plbody"),"u");return;}
   if(b.classList.contains("pltog")){plOpen=plOpen===p.id?null:p.id;}
   else if(b.classList.contains("plplus")){plAdding=true;renderPlan();return;}
   else if(b.classList.contains("plnewx")){plAdding=false;renderPlan();return;}
   else if(p&&b.classList.contains("pledit")){plEdit(p,+b.dataset.k);return;}
-  else if(p&&b.classList.contains("plstart")){plRun={p:p.id,done:{}};runSave();renderPlan();window.scrollTo(0,0);return;}
+  else if(p&&b.classList.contains("plstart")){plRun={p:p.id,done:{}};runSave();renderPlan();vfx($("plbody"),"f");window.scrollTo(0,0);return;}
   else if(b.closest(".plrun")){runClick(b);return;}
   else if(b.classList.contains("pladdmore")){lv.v="home";show("lib");planToast("בוחרים תרגיל ולוחצים + הוספה לתוכנית האימון");return;}
   else if(p&&b.classList.contains("pldel")){if(!confirm(`למחוק את "${p.name}"?`))return;PL.list=PL.list.filter(q=>q!==p);}
@@ -3106,8 +3123,8 @@ function runClick(b){const p=PL.list.find(q=>q.id===plRun.p);
   if(b.classList.contains("prgo")){const q=stepByEx(p.items[+b.dataset.k].ex);if(q)openStep(q.L.key,q.i);return;}
   if(b.classList.contains("prend")){const n=Object.keys(plRun.done).length;
     try{const L=JSON.parse(localStorage.getItem("cal-plan-log")||"[]");L.push({d:new Date().toISOString(),p:p.name,sets:n});localStorage.setItem("cal-plan-log",JSON.stringify(L.slice(-200)));}catch(e){}
-    plRun=null;runSave();renderPlan();planToast("האימון נשמר 💪");return;}
-  if(b.classList.contains("prquit")){if(!confirm("לצאת מהאימון בלי לשמור?"))return;plRun=null;runSave();renderPlan();}}
+    plRun=null;runSave();renderPlan();vfx($("plbody"),"b");planToast("האימון נשמר 💪");return;}
+  if(b.classList.contains("prquit")){if(!confirm("לצאת מהאימון בלי לשמור?"))return;plRun=null;runSave();renderPlan();vfx($("plbody"),"b");}}
 // tapping the app title (logo + "Calisthenics") goes straight back to the home wheel, from anywhere
 {const goHome=()=>{closeCard&&closeCard();lv.v="home";show("lib");window.scrollTo(0,0);};
  $("apphead").addEventListener("click",goHome);
@@ -3243,9 +3260,14 @@ const fmtDate=d=>{try{return new Date(d).toLocaleDateString("he-IL",{day:"numeri
 
 // ---------- views ----------
 let view="lib";
+// screen changes slide in (RTL: a deeper screen / a tab further left comes in from the left, going back from the right)
+const vfx=(el,k)=>{if(!el)return;el.classList.remove("vin-f","vin-b","vin-u");void el.offsetWidth;el.classList.add("vin-"+k);
+  el.addEventListener("animationend",()=>el.classList.remove("vin-"+k),{once:true});};
+const TABORD=["lib","plan","ses","tmr"];
 function show(v){if(v==="tr")v="plan";
-  view=v;closeCard();
+  const pv=view;view=v;closeCard();
   [["lib","v-lib"],["plan","v-plan"],["ses","v-ses"],["tmr","v-tmr"]].forEach(([id,s])=>$(s).hidden=id!==v);
+  if(pv&&pv!==v)vfx($("v-"+v),TABORD.indexOf(v)>TABORD.indexOf(pv)?"f":"b");
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
   try{localStorage.setItem("cal-view",v)}catch(e){}
   if(v==="lib") showLib(lv.v||"home"); else TD.stop();
@@ -3505,7 +3527,7 @@ function openCard(p,bi,ci){
   } else h+=`<div class="ill big">${c.svg||""}</div>${c.how?`<p class="how">${esc(c.how)}</p>`:""}`;
   // the pop-up takes the color of the block the card came from
   const mc=$("modal").querySelector(".mcard");mc.classList.add("hue");mc.style.setProperty("--h",((PLANS.indexOf(p)*47+188)%360)+bi*28);
-  $("mbody").innerHTML=h;$("modal").hidden=false;document.body.classList.add("noscroll");$("mback").focus();
+  $("mbody").innerHTML=h;modalIn();document.body.classList.add("noscroll");$("mback").focus();
   const td=$("mbody").querySelector(".td");if(td) TD.mount(td,st.ex,ring);
 }
 // one exercise in the pop-up (group class): its 3D, how-to and boxes; "→ חזור" closes it and the class stays where it was
@@ -3518,9 +3540,12 @@ function openEx(k,i){const L=LAD(k),st=L&&L.steps[i];if(!st)return;const ring=L.
     <div class="grid2"><div class="box"><b>אם קשה מדי</b>${esc(st.assist)}</div><div class="box"><b>ציוד</b>${esc(st.equip)}</div>
       <div class="box"><b>דגשים</b>${esc(st.cues)}</div><div class="box"><b>טעויות נפוצות</b>${esc(st.mist)}</div></div>`;
   const mc=$("modal").querySelector(".mcard");mc.classList.remove("hue");
-  openEx.y=window.scrollY;$("mbody").innerHTML=h;$("modal").hidden=false;document.body.classList.add("noscroll");$("mback").focus({preventScroll:true});
+  openEx.y=window.scrollY;$("mbody").innerHTML=h;modalIn();document.body.classList.add("noscroll");$("mback").focus({preventScroll:true});
   const td=$("mbody").querySelector(".td");if(td) TD.mount(td,st.ex,ring);}
-function closeCard(){const y=openEx.y;openEx.y=null;if(y!=null)requestAnimationFrame(()=>window.scrollTo(0,y));if($("modal").hidden)return;TD.stop();$("modal").hidden=true;$("mbody").innerHTML="";document.body.classList.remove("noscroll");}
+function closeCard(){const y=openEx.y;openEx.y=null;if(y!=null)requestAnimationFrame(()=>window.scrollTo(0,y));const m=$("modal");if(m.hidden||m.classList.contains("out"))return;TD.stop();document.body.classList.remove("noscroll");
+  // slides down, then hides
+  m.classList.add("out");clearTimeout(closeCard.t);closeCard.t=setTimeout(()=>{m.classList.remove("out");m.hidden=true;$("mbody").innerHTML="";},230);}
+const modalIn=()=>{clearTimeout(closeCard.t);const m=$("modal");m.classList.remove("out");m.hidden=false;};
 $("mback").onclick=closeCard;
 $("modal").onclick=e=>{if(e.target===$("modal"))closeCard();};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCard();});
@@ -3918,8 +3943,8 @@ const TMR=(()=>{const KEY="cal-timer",IT=38;
   // under the wheels: when a timer started now would end (kept current every second)
   function pre(){const t=S.h*3600+S.m*60+S.s,e=$("tpre"),g=$("tgo"),z=$("trst");if(g)g.disabled=!t;if(z&&!S.run)z.disabled=!t;
     if(e)e.innerHTML=t?`${bell}<span>יסתיים ב-<b dir="ltr">${clock(new Date(Date.now()+t*1000))}</b></span>`:"";}
-  function start(t){SND.prime();S.run={dur:t,end:Date.now()+t*1000};S.rec=[t,...S.rec.filter(x=>x!==t)].slice(0,6);save();wakeOn();render();}
-  function stop(){S.run=null;save();wakeOff();render();}
+  function start(t){SND.prime();S.run={dur:t,end:Date.now()+t*1000};S.rec=[t,...S.rec.filter(x=>x!==t)].slice(0,6);save();wakeOn();render();vfx($("tbody"),"u");}
+  function stop(){S.run=null;save();wakeOff();render();vfx($("tbody"),"u");}
   function tick(){const r=S.run;if(!r){if(view==="tmr")pre();return;}const l=left();
     if(r.end&&l<=0){S.run=null;save();wakeOff();alarmUp("הטיימר נגמר");if(view==="tmr")render();return;}
     if(view!=="tmr")return;const d=$("tdig"),p=$("tpr");if(d)d.textContent=fmt(l);if(p)p.style.strokeDashoffset=String(1000*(1-l/r.dur));}
