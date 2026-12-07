@@ -947,7 +947,7 @@ body.gdragging{overflow:hidden;touch-action:none}
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261207105130";
+const BUILD="20261207174616";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -1920,9 +1920,9 @@ function loadModel(){
   if(modelP) return modelP;
   const T=window.THREE, base="model/";
   const img=src=>new Promise((res,rej)=>{const t=new T.TextureLoader().load(base+src,res,undefined,rej);});
-  modelP=Promise.all([fetch(base+"anatomy.json?v=4").then(r=>{if(!r.ok)throw 0;return r.json();}),
+  modelP=Promise.all([fetch(base+"anatomy.json?v=5").then(r=>{if(!r.ok)throw 0;return r.json();}),
       fetch(base+"anatomy.bin?v=4").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}),
-      img("anatomy_color.jpg"),img("anatomy_normal.jpg"),img("anatomy_groups.png?v=6")])
+      img("anatomy_color.jpg"),img("anatomy_normal.jpg"),img("anatomy_groups.png?v=7")])
     .then(([meta,buf,col,nor,grp])=>{
       const n=meta.nv,o=meta.off,b=meta.bmin,s=meta.scale;
       const pq=new Uint16Array(buf,o[0],n*3),nq=new Int8Array(buf,o[1],n*3),uq=new Uint16Array(buf,o[2],n*2),
@@ -1944,10 +1944,10 @@ function loadModel(){
 // muscle groups named in the exercise text (Hebrew) → glow level: primary 1, secondary 0.45
 const MUSCLE_WORDS=[["רחב גבי","lats"],["תלת-ראשי","triceps"],["דו-ראשי","biceps"],["ברכיאליס","biceps"],["חזה","chest"],
   ["כתף קדמית","delts_front"],["כתפיים קדמיות","delts_front"],["כתף אחורית","delts_rear"],["כתפיים אחוריות","delts_rear"],
-  ["מייצבי כתף","delts_rear"],["כתף","delts_front"],["כתפיים","delts_side"],["טרפז","traps"],["מעויינים","traps"],
+  ["מייצבי כתף","rotator"],["כתף","delts_front"],["כתפיים","delts_side"],["טרפז","traps"],["מעויינים","traps"],
   ["ישבן","glutes"],["המסטרינג","hamstrings"],["ארבע-ראשי","quads"],["מכופפי ירך","hipflex"],["תאומים","calves"],["סולאוס","calves"],
-  ["אלכסוניים","obliques"],["בטן","abs"],["ישר בטני","abs"],["ליבה","abs"],["זוקפי גב","lats"],["גב תחתון","lats"],["מרובע מותני","obliques"],
-  ["סראטוס","obliques"],["משרתת","obliques"],["אחיזה","forearms"],["אמה","forearms"],["אמות","forearms"],["פרקי כף יד","forearms"],["שורש כף היד","forearms"],
+  ["אלכסוניים","obliques"],["בטן","abs"],["ישר בטני","abs"],["ליבה","abs"],["זוקפי גב","erectors"],["גב תחתון","erectors"],["מרובע מותני","obliques"],
+  ["סראטוס","serratus"],["משרתת","serratus"],["אחיזה","forearms"],["אמה","forearms"],["אמות","forearms"],["פרקי כף יד","forearms"],["שורש כף היד","forearms"],
   ["מקרבים","adductors"],["קרסול","shins"]];
 function muscleAct(step,groups){
   const a=new Float32Array(32);
