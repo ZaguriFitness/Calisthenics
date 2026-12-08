@@ -125,11 +125,11 @@ test.describe('exercise pop-up and 3D', () => {
     await page.goto('/');
     await page.waitForTimeout(1000); // let the start-up screens settle (they close any open pop-up)
     await tab(page, 'ses'); // this pop-up lives in the group-class screen
-    // first exercise that has a 3D animation
+    // first exercise with a moving 3D animation (a one-pose hold has no play button)
     await page.evaluate(() => {
       for (const L of LADS) for (let i = 0; i < L.steps.length; i++) {
         const ring = L.ci === 1 || !!L.steps[i].ring;
-        if (ILLV.has(L.steps[i].ex, ring)) { openEx(L.key, i); return; }
+        if (ILLV.has(L.steps[i].ex, ring) && ILLV.frames3d(L.steps[i].ex, ring).length > 1) { openEx(L.key, i); return; }
       }
     });
     await expect(page.locator('#modal')).toBeVisible();
