@@ -913,6 +913,49 @@ body.gdragging{overflow:hidden;touch-action:none}
 .ladhead{margin:0 0 10px}
 .chap{list-style:none;margin:10px 0 0;padding:0}
 .chap span{display:inline-block;font-weight:800;color:var(--ac);font-size:.9rem;padding:4px 12px;border-radius:999px;border:1px solid rgba(var(--acr),.45)}
+
+/* ================= depth: raised frames, sunken wells (the look of the home cards) ================= */
+:root{--p3:linear-gradient(180deg,#FFFFFF 0%,#F7F7F9 62%,#EEEEF1 100%);--p3b:rgba(20,20,30,.08);
+  --p3s:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 20px -16px rgba(20,20,30,.16),0 14px 26px -18px rgba(20,20,30,.38),0 1px 2px rgba(20,20,30,.07);
+  --w3:linear-gradient(180deg,#E9E9ED 0%,#F2F2F5 100%);--w3s:inset 0 2px 5px rgba(20,20,30,.10),inset 0 -1px 0 rgba(255,255,255,.9);
+  --stage:radial-gradient(120% 95% at 50% 8%,#232327 0%,#0E0E10 58%,#060607 100%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--p3:linear-gradient(180deg,#1D1D21 0%,#141417 55%,#0D0D0F 100%);--p3b:rgba(255,255,255,.075);
+  --p3s:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -16px 24px -18px rgba(0,0,0,.8),0 16px 30px -18px rgba(0,0,0,.95),0 2px 6px rgba(0,0,0,.45);
+  --w3:linear-gradient(180deg,#09090A 0%,#111113 100%);--w3s:inset 0 2px 7px rgba(0,0,0,.75),inset 0 -1px 0 rgba(255,255,255,.05)}}
+:root[data-theme="dark"]{--p3:linear-gradient(180deg,#1D1D21 0%,#141417 55%,#0D0D0F 100%);--p3b:rgba(255,255,255,.075);
+  --p3s:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -16px 24px -18px rgba(0,0,0,.8),0 16px 30px -18px rgba(0,0,0,.95),0 2px 6px rgba(0,0,0,.45);
+  --w3:linear-gradient(180deg,#09090A 0%,#111113 100%);--w3s:inset 0 2px 7px rgba(0,0,0,.75),inset 0 -1px 0 rgba(255,255,255,.05)}
+/* raised */
+.lcard,#v-lib .card,#v-lib.hue .card,#v-lib .step.rg .card,#v-lib.hue .step.rg .card,.nextc,.plcard,.gcard,.opt,.stepc,details.tr,.trow,.trec,.mcard .card{
+  background:var(--p3)!important;border:1px solid var(--p3b)!important;box-shadow:var(--p3s)!important}
+#v-lib .step.rg .card,#v-lib.hue .step.rg .card{border-inline-end:4px solid hsl(48 80% 55%)!important}
+#v-lib .step.open .card,#v-lib.hue .step.open .card{border-color:rgba(var(--acr),.55)!important;box-shadow:var(--p3s),0 0 0 1px rgba(var(--acr),.25),0 18px 40px -20px rgba(var(--acr),.55)!important}
+.back,.hdbtn{background:var(--p3)!important;border:1px solid var(--p3b)!important;box-shadow:var(--p3s)!important}
+/* sunken */
+.box,.dobox,.gsub,.plrow,.tlv,.gwho,.gst,.gwl li,.gwu li,.pledit,.pmsets,.prset,.search,.vbox{background:var(--w3)!important;box-shadow:var(--w3s)!important;border-color:transparent!important}
+.box.pass,#v-lib.hue .box.pass{background:linear-gradient(180deg,rgba(var(--acr),.20),rgba(var(--acr),.08))!important;box-shadow:var(--w3s),inset 0 0 0 1px rgba(var(--acr),.28)!important}
+.vbox[aria-pressed="true"]{background:var(--ac)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -6px rgba(var(--acr),.7)!important}
+/* the 3D view and drawings sit on a dark studio stage, in both modes */
+.td,.ill{background:var(--stage)!important;border:1px solid rgba(255,255,255,.06)!important;box-shadow:inset 0 2px 14px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,255,255,.05)!important}
+.lthumb,.lthumb.ill,.sthumb{background:#050505!important;padding:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 6px 14px -8px rgba(0,0,0,.8)!important}
+.lthumb img,.sthumb img{width:100%;height:100%;object-fit:cover;display:block}
+/* home cards and heroes: a little lift */
+.fcard,.fhero{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 34px -20px rgba(0,0,0,.95),0 2px 6px rgba(0,0,0,.4)}
+.fcard::before,.fhero::before{content:none}
+/* family page: each ladder as a picture tile (like the home cards) */
+.lcard.ltile{position:relative;display:block;padding:0!important;aspect-ratio:2.1/1;overflow:hidden;background:#050505!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:22px!important}
+.ltile .ltimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ltile::after{content:"";position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0));pointer-events:none}
+.ltile .ltxt{position:absolute;z-index:1;inset-inline-start:16px;bottom:12px;display:grid;gap:1px;color:#fff;max-width:70%}
+.ltile .ltxt b{font-size:1.3rem;font-weight:900;line-height:1.1;color:#fff}
+.ltile .ltxt small{font-size:.66rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.72);text-align:start}
+.ltile .ltxt em{font-style:normal;font-size:.75rem;color:rgba(255,255,255,.6)}
+.ltile .lstat{position:absolute;z-index:1;top:10px;inset-inline-end:10px;width:auto;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;
+  background:rgba(20,20,22,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12)}
+.ltile .lstat .pring{width:26px;height:26px}
+.ltile .lstat small{color:#fff;font-weight:700}
+.ltile:active{transform:scale(.98)}
+#lcards{gap:12px}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1008,7 +1051,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261209144628";
+const BUILD="20261209224158";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -2028,18 +2071,21 @@ function makeModel(M,act){
     if(bd.parent) bones[bd.parent].add(bn);}
   const at=new T.DataTexture(new Uint8Array(32*4),32,1,T.RGBAFormat);at.magFilter=at.minFilter=T.NearestFilter;
   for(let i=0;i<32;i++) at.image.data[i*4]=Math.round((act[i]||0)*255);at.needsUpdate=true;
-  const mat=new T.MeshStandardMaterial({map:M.col,normalMap:M.nor,roughness:0.62,metalness:0,skinning:true});
+  // sculpt look (as on the home cards): dark grey clay, the working muscles lit light grey with a thin outline
+  const mat=new T.MeshStandardMaterial({map:M.col,normalMap:M.nor,roughness:0.45,metalness:0.08,skinning:true,normalScale:new T.Vector2(1.6,1.6)});
   const uTime={value:0};
   mat.onBeforeCompile=sh=>{
     sh.uniforms.gMap={value:M.grp};sh.uniforms.aMap={value:at};sh.uniforms.uTime=uTime;
-    sh.fragmentShader="uniform sampler2D gMap;\nuniform sampler2D aMap;\nuniform float uTime;\n"+sh.fragmentShader
-      .replace("#include <map_fragment>","#include <map_fragment>\n diffuseColor.rgb=mix(vec3(0.66,0.60,0.58),diffuseColor.rgb,0.38);")
-      .replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
- float gid=floor(texture2D(gMap,vUv).r*255.0+0.5);
- float act=texture2D(aMap,vec2((gid+0.5)/32.0,0.5)).r;
- float pulse=0.82+0.18*sin(uTime*3.2);
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.78,0.06,0.05),act*0.8);
- totalEmissiveRadiance+=vec3(1.0,0.1,0.05)*act*0.6*pulse;`);
+    sh.fragmentShader="uniform sampler2D gMap;\nuniform sampler2D aMap;\nuniform float uTime;\nfloat gidAt(vec2 u){return floor(texture2D(gMap,u).r*255.0+0.5);}\nfloat actAt(float g){return texture2D(aMap,vec2((g+0.5)/32.0,0.5)).r;}\n"+sh.fragmentShader
+      .replace("#include <map_fragment>",`#include <map_fragment>
+ float lum=dot(diffuseColor.rgb,vec3(0.3,0.55,0.15));
+ float m=0.0;float d=0.8/1024.0;
+ for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){m+=actAt(gidAt(vUv+vec2(float(i),float(j))*d));}
+ m/=9.0;float hm=smoothstep(0.12,0.75,m);
+ float pulse=0.92+0.08*sin(uTime*3.2);
+ vec3 base=mix(vec3(0.045),vec3(0.37)*pulse,hm)*(0.55+0.9*lum);
+ float e=smoothstep(0.62,1.0,1.0-abs(2.0*m-1.0))*step(0.5,m);
+ diffuseColor.rgb=mix(base,vec3(0.012),e*0.6);`);
   };
   const mesh=new T.SkinnedMesh(M.geo,mat);mesh.frustumCulled=false;
   const grp=new T.Group();grp.scale.setScalar(MS);grp.add(bones.root);grp.add(mesh);
@@ -2600,11 +2646,14 @@ function build(host,frames,opt){opt=opt||{};
   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setSize(W(),HGT);
   const cv=renderer.domElement;cv.className="tdcv";host.prepend(cv);
   const scene=new T.Scene(), cam=new T.PerspectiveCamera(35,W()/HGT,1,4000);
-  scene.add(new T.HemisphereLight(0xffffff,0x667070,0.95));
-  const dl=new T.DirectionalLight(0xffffff,0.75);dl.position.set(180,320,260);scene.add(dl);
-  const mBody=new T.MeshStandardMaterial({color:css("--ink"),roughness:0.55,metalness:0.05});
-  const mEq=new T.MeshStandardMaterial({color:css("--muted"),roughness:0.6});
-  const mWall=new T.MeshStandardMaterial({color:css("--muted"),roughness:1,transparent:true,opacity:0.25});
+  renderer.outputEncoding=T.sRGBEncoding;
+  // studio light on a dark stage: soft fill, a key from the front-top, a rim from behind
+  scene.add(new T.HemisphereLight(0xffffff,0x202020,0.4));
+  const dl=new T.DirectionalLight(0xffffff,1.0);dl.position.set(180,320,260);scene.add(dl);
+  const rl=new T.DirectionalLight(0xffffff,0.85);rl.position.set(-220,160,-280);scene.add(rl);
+  const mBody=new T.MeshStandardMaterial({color:0x3a3a3e,roughness:0.5,metalness:0.08});
+  const mEq=new T.MeshStandardMaterial({color:0x6a6a70,roughness:0.38,metalness:0.55});
+  const mWall=new T.MeshStandardMaterial({color:0x6a6a70,roughness:1,transparent:true,opacity:0.18});
   const mAcc=new T.MeshStandardMaterial({color:css("--accent"),roughness:0.5});
   const mBand=new T.MeshStandardMaterial({color:0xF0883E,roughness:0.45});   // resistance band: a flat elastic loop
   // a band as a soft tube through the given points
@@ -2949,12 +2998,18 @@ const FORDER=[1,0,2,3,4];
 function renderFGrid(){$("fgrid").innerHTML=FORDER.map(i=>{const F=FAM[i];
   return `<button class="fcard fc-${F.img}" data-f="${i}" role="listitem"><img src="media/fam/${F.img}.webp" alt="" decoding="async"><span class="fct"><b>${esc(F.n)}</b><small dir="ltr">${esc(F.en)}</small></span></button>`;}).join("");}
 $("fgrid").onclick=e=>{const b=e.target.closest(".fcard");if(b) pickFam(+b.dataset.f);};
+// the exercise a ladder card shows: the one it is named after (not whatever step sits in the middle)
+// big pictures of the ladders (sculpt renders, media/lad/<thumbKey>.webp)
+const LADIMG=new Set(["90-degree-push-up-is994e", "dragon-squat-irdfbq", "feet-elevated-ring-row-1hfbste-r", "freestanding-handstand-1mfnu6q", "full-back-lever-jyxmgl", "full-elbow-lever-1y1cq8d", "full-front-lever-jmxu4f", "full-planche-tnvp1n", "hanging-leg-raise-1s0mhtz", "hollow-rocks-o687ng", "human-flag-1gx79na", "iron-cross-1ls0n3j-r", "l-sit-3kiih6", "one-arm-pull-up-4cgwsf", "pallof-press-adlmzg", "parallel-bar-dip-1pmekua", "pistol-squat-42do4a", "pull-up-1fx9hoo", "push-up-1fyil3n", "reverse-hyperextension-17fcp4o", "side-plank-fsra8z", "single-leg-calf-raise-f9xapd", "single-leg-rdl-1oskdae", "strict-bar-muscle-up-1n2l7au", "wall-hspu-negative-14cp232"]);
+function famRep(T,L){const steps=L?L.steps:T.ladders.flatMap(x=>x.steps),nmEn=L?lnEn(L.name):"";
+  return steps.find(x=>x.ex===(L?CARDEX[L.name]:CARDEX[T.name]))||(L&&steps.filter(x=>!/Band|Negative|Assisted|Raise|Progression/i.test(x.ex)).find(x=>x.en===nmEn||x.ex===nmEn||x.ex==="Full "+nmEn))||steps[Math.min(steps.length-1,Math.floor(steps.length*0.55))];}
 function renderFam(){const F=FAM[lv.f];$("famname").textContent=F.n;$("famdesc").textContent=F.d;$("fhero").innerHTML=`<img src="media/fam/${F.img}.webp" alt="" class="fh-${F.img}">`;wheelSvg($("wheel2"),lv.f,true);
   $("lcards").innerHTML=F.L.map(r=>{const q=famRef(r);if(!q)return "";const T=TR()[q.ti],L=q.li<0?null:T.ladders[q.li];
     const he=L?lnHe(L.name):(SKILLNAME[T.name]||[T.name])[0],en=L?lnEn(L.name):(SKILLNAME[T.name]||["",""])[1];
-    const steps=L?L.steps:T.ladders.flatMap(x=>x.steps),nmEn=L?lnEn(L.name):"",rep=steps.find(x=>x.ex===(L?CARDEX[L.name]:CARDEX[T.name]))||(L&&steps.filter(x=>!/Band|Negative|Assisted|Raise|Progression/i.test(x.ex)).find(x=>x.en===nmEn||x.ex===nmEn||x.ex==="Full "+nmEn))||steps[Math.min(steps.length-1,Math.floor(steps.length*0.55))];
+    const rep=famRep(T,L);
     const sub=L?"":`${T.ladders.length} פרקים`;
-    return `<button class="lcard" data-ti="${q.ti}" data-li="${q.li}"><span class="lthumb ill">${thumb(rep)}</span><span class="ltxt"><b>${esc(he)}</b>${en?`<small dir="ltr">${esc(en)}</small>`:""}${sub?`<em>${sub}</em>`:""}</span>${(c=>`<span class="lstat">${ringSvg(c.pct*c.n,c.n)}<small>שלב ${c.cur}</small></span>`)(cardState(T,L))}</button>`;}).join("");}
+    const k=thumbKey(rep.ex,!!rep.ring),big=LADIMG.has(k);
+    return `<button class="lcard${big?" ltile":""}" data-ti="${q.ti}" data-li="${q.li}">${big?`<img class="ltimg" src="media/lad/${k}.webp" alt="" decoding="async">`:`<span class="lthumb ill">${thumb(rep)}</span>`}<span class="ltxt"><b>${esc(he)}</b>${en?`<small dir="ltr">${esc(en)}</small>`:""}${sub?`<em>${sub}</em>`:""}</span>${(c=>`<span class="lstat">${ringSvg(c.pct*c.n,c.n)}<small>שלב ${c.cur}</small></span>`)(cardState(T,L))}</button>`;}).join("");}
 function renderNext(){let x=null;try{x=JSON.parse(localStorage.getItem("cal-last")||"null")}catch(e){}
   const T=x&&TR()[x.t],steps=T?(x.l<0?T.ladders.flatMap(L=>L.steps):(T.ladders[x.l]||{steps:[]}).steps):[],s=steps[x?x.i:-1];
   $("nextcard").innerHTML=s?`<button class="nextc" id="nextgo"><span class="lthumb ill">${thumb(s)}</span><span class="ltxt"><small>להמשיך מאיפה שעצרת</small><b dir="ltr">${esc(s.en||s.ex)}</b>${s.he?`<em>${esc(s.he)}</em>`:""}</span><span class="gobtn">המשך ▶</span></button>`
