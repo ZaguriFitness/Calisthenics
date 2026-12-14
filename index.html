@@ -1171,7 +1171,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261214213531";
+const BUILD="20261214214607";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4007,7 +4007,7 @@ const CEXTRA=[["משיכה אופקית","חתירה"],["דחיפה אנכית",
 // the picture on a station: the exercise the station is known by
 const CEX={"מתח":"Pull-Up","מקבילים":"Parallel Bar Dip","שכיבות סמיכה":"Push-Up","L-Sit / V-Sit":"Seated Leg Lift — Compression Lift","חתירה":"Australian Row — מנח זקוף",
   "דיפס":"Parallel Bar Dip","דחיפה מעל הראש":"Pike Push-Up","סקוואטים ותרגילים על רגל אחת":"Bodyweight Squat","Hollow / אנטי-אקסטנזיה":"Hollow Body Hold","שרשרת אחורית":"Glute Bridge","צד":"Side Plank","תלייה":"Hanging Knee Raise"};
-const CGC=["var(--ac)","#4FC3F7","#B388FF","#FFD54F"];
+const CGC=["var(--ac)","#4FC3F7","#B388FF","#FFD54F","#69F0AE","#FF80AB","#FFAB40","#E0E0E0"],CGN=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ז׳","ח׳"];
 const cPre=()=>(GSTR.find(x=>x[0]===SG.str)||GSTR[0])[0];
 const cN=()=>{SG.cn=SG.cn||{};return Math.max(2,Math.min(8,SG.cn[cPre()]||4));};
 const cSlot=i=>"k:"+cPre()+":"+i;
@@ -4023,14 +4023,15 @@ function cAt(e){const c=cCfg(),S=cN(),P=c.W+c.R,NI=S*c.N,T=NI*P-c.R;
   const k=Math.floor(e/P),r=e-k*P,work=r<c.W;
   return {k,work,left:work?c.W-r:P-r,pos:work?k:k+1,NI,S,round:Math.floor(k/S)+1,ph:work?r/c.W:(r-c.W)/Math.max(1,c.R)};}
 const cEl=()=>{const t=SG.ct;if(!t)return 0;return t.p!=null?t.p:(Date.now()-t.t0)/1000;};
-function cGroups(N){const GR=gGroups(N).slice(0,cN());return GR.map((g,i)=>({g,i,start:Math.floor(i*cN()/GR.length)}));}
+// one group per station (as many as there are people): 5 people on 4 stations -> 2,1,1,1; 3 people -> 1,1,1
+function cGroups(N){const S=cN(),G=Math.max(1,Math.min(N,S)),GR=Array(G).fill(0);for(let i=0;i<N;i++)GR[i%G]++;return GR.map((g,i)=>({g,i,start:Math.floor(i*S/G)}));}
 const cPt=(i,S,r)=>{const a=(-90+360*i/S)*Math.PI/180;return [50+r*Math.cos(a),50+r*Math.sin(a)];};
 function circHtml(N){const S=cN(),st=cSt(),c=cCfg(),R=38,gap=Math.min(17,360/S*0.3),sz=S<=4?23:S<=6?20:17;
   let arcs="";for(let i=0;i<S;i++){const a1=-90+360*i/S+gap,a2=-90+360*(i+1)/S-gap,P=a=>[50+R*Math.cos(a*Math.PI/180),50+R*Math.sin(a*Math.PI/180)];
     const [x1,y1]=P(a1),[x2,y2]=P(a2);arcs+=`<path class="carc" data-a="${i}" d="M${x1.toFixed(2)} ${y1.toFixed(2)} A${R} ${R} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" marker-end="url(#carh)"/>`;}
   const stns=st.map((x,i)=>{const L=LAD(gK(x));if(!L)return "";const [px,py]=cPt(i,S,R),sp=cRepStep(L);
     return `<button class="cst" data-cs="${i}" style="left:${px}%;top:${py}%;--sz:${sz}%"><span class="cimg">${thumb(sp)}</span><i class="cnum">${i+1}</i><b>${esc(lnHe(L.l))}</b></button>`;}).join("");
-  const grs=cGroups(N).map(o=>`<span class="cgrp" data-g="${o.i}" style="--gc:${CGC[o.i%4]}">${GNAMES[o.i]}<small>${o.g}</small></span>`).join("");
+  const grs=cGroups(N).map(o=>`<span class="cgrp" data-g="${o.i}" style="--gc:${CGC[o.i%8]}">${CGN[o.i]}<small>${o.g}</small></span>`).join("");
   const run=SG.ct&&SG.ct.p==null,paused=SG.ct&&SG.ct.p!=null;
   return `<div class="circ" id="circ"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="carh" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ac)"/></marker></defs>
       <circle cx="50" cy="50" r="${R}" class="ctrack"/>${arcs}</svg>${stns}${grs}
