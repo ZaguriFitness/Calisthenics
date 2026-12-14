@@ -990,6 +990,7 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;left:50%;to
 .lbar::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:3px;background:var(--ac)}
 [dir="rtl"] .lbar::after{inset:0 0 0 auto}
 #lcards{gap:14px}
+.tsndrow{margin-bottom:8px!important}
 /* the bottom bar: a thin line in the app colour */
 .tabs{border:1px solid rgba(var(--acr),.38)!important;background:color-mix(in srgb,#0B0B0E 78%,transparent)!important}
 :root[data-theme="light"] .tabs{background:color-mix(in srgb,#FFFFFF 80%,transparent)!important}
@@ -1089,7 +1090,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261214130804";
+const BUILD="20261214130853";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4084,8 +4085,8 @@ const TMR=(()=>{const KEY="cal-timer",IT=38;
       <div class="tbtns"><button class="tbt tcan" id="trst"${run||tot?"":" disabled"}>איפוס</button>
         ${run?`<button class="tbt ${paused?"tgo":"tpa"}" id="tpp">${paused?"המשך":"השהה"}</button>`:`<button class="tbt tgo" id="tgo"${tot?"":" disabled"}>התחל</button>`}</div>
       ${run?`<button class="tx" id="tcan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>ביטול הטיימר</button>`:""}
-      <label class="trow"><span>בסיום הטיימר</span><select id="tsnd" aria-label="צליל בסיום הטיימר">${SND.LIST.map(([id,n])=>`<option value="${id}"${SND.cur===id?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
-      ${S.rec.length?`<p class="tlbl">אחרונים</p><ul class="trec">${S.rec.map(t=>`<li><button class="trp" data-t="${t}"><span><b dir="ltr">${fmt(t)}</b><small>${esc(words(t))}</small></span><i>${play}</i></button></li>`).join("")}</ul>`:""}`;
+      ${S.rec.length?`<p class="tlbl">אחרונים</p><ul class="trec">${S.rec.map(t=>`<li><button class="trp" data-t="${t}"><span><b dir="ltr">${fmt(t)}</b><small>${esc(words(t))}</small></span><i>${play}</i></button></li>`).join("")}</ul>`:""}
+      <p class="tlbl">צליל</p>      <label class="trow tsndrow"><span>בסיום הטיימר</span><select id="tsnd" aria-label="צליל בסיום הטיימר">${SND.LIST.map(([id,n])=>`<option value="${id}"${SND.cur===id?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
     if(!run)b.querySelectorAll(".tcol").forEach(c=>{const sc=c.querySelector(".tsc");sc.scrollTop=S[c.dataset.u]*IT;curve(sc);wheel(c,sc);});
     pre();tick();}
   // the wheel: snaps to a number, the rows above and below turn away like a drum, a tap on a number rolls to it
