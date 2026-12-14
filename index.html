@@ -956,6 +956,44 @@ body.gdragging{overflow:hidden;touch-action:none}
 .ltile .lstat small{color:#fff;font-weight:700}
 .ltile:active{transform:scale(.98)}
 #lcards{gap:12px}
+
+/* ================= CoachBuilder-style look ================= */
+/* the 3D emblem, dim, behind everything */
+body::before{content:"";position:fixed;z-index:0;pointer-events:none;left:50%;top:52%;width:min(92vw,520px);aspect-ratio:760/890;transform:translate(-50%,-50%);
+  background:url("media/bgmark.webp") center/contain no-repeat;opacity:.34}
+:root[data-theme="light"] body::before{opacity:.07}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body::before{opacity:.07}}
+.wrap{position:relative;z-index:1}
+/* a hint of the app colour in the black */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{background:radial-gradient(130% 60% at 50% 0%,rgba(var(--acr),.10),transparent 60%),#050507}}
+:root[data-theme="dark"] body{background:radial-gradient(130% 60% at 50% 0%,rgba(var(--acr),.10),transparent 60%),#050507}
+/* frames are tinted glass: the emblem shows through */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--p3:linear-gradient(180deg,rgba(34,34,40,.72) 0%,rgba(18,18,22,.74) 60%,rgba(10,10,12,.80) 100%)}}
+:root[data-theme="dark"]{--p3:linear-gradient(180deg,rgba(34,34,40,.72) 0%,rgba(18,18,22,.74) 60%,rgba(10,10,12,.80) 100%)}
+.lcard,#v-lib .card,#v-lib.hue .card,.nextc,.plcard,.gcard,.opt,.stepc,details.tr,.trow,.trec{border-radius:26px!important}
+/* header: logo in a glowing square, bold name */
+.apphead .logo{border-radius:14px;box-shadow:0 0 0 1.5px rgba(var(--acr),.85),0 0 18px rgba(var(--acr),.45);filter:none}
+.apphead h1{font-weight:900!important;letter-spacing:-.02em}
+.hdbtn{width:46px;height:46px;border-radius:15px}
+/* section titles: big and bold */
+.vhead h2{font-size:2rem!important;font-weight:900!important;letter-spacing:-.02em;line-height:1.1}
+.vhead{margin:10px 0 18px!important}
+/* family page: each ladder as a row */
+.lcard.lrow{position:relative;display:flex;align-items:center;gap:12px;padding:22px 20px!important;min-height:96px;overflow:hidden}
+.lrow .ltxt{flex:1;min-width:0;display:grid;gap:4px}
+.lrow .ltxt b{font-size:1.35rem;font-weight:900;line-height:1.2;color:var(--ink)}
+.lrow .ltxt small{font-size:.95rem;font-weight:700;color:var(--muted);letter-spacing:0;text-align:right;justify-self:start}
+.lcnt{flex:none;font-size:1rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.lgo2{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,135,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 10px -4px rgba(0,0,0,.6)}
+.lgo2 svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.lbar{position:absolute;inset:auto 20px 10px 20px;height:3px;border-radius:3px;background:rgba(127,127,135,.18)}
+.lbar::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:3px;background:var(--ac)}
+[dir="rtl"] .lbar::after{inset:0 0 0 auto}
+#lcards{gap:14px}
+/* the bottom bar: a thin line in the app colour */
+.tabs{border:1px solid rgba(var(--acr),.38)!important;background:color-mix(in srgb,#0B0B0E 78%,transparent)!important}
+:root[data-theme="light"] .tabs{background:color-mix(in srgb,#FFFFFF 80%,transparent)!important}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .tabs{background:color-mix(in srgb,#FFFFFF 80%,transparent)!important}}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1051,7 +1089,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261209224158";
+const BUILD="20261214130804";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -2999,17 +3037,14 @@ function renderFGrid(){$("fgrid").innerHTML=FORDER.map(i=>{const F=FAM[i];
   return `<button class="fcard fc-${F.img}" data-f="${i}" role="listitem"><img src="media/fam/${F.img}.webp" alt="" decoding="async"><span class="fct"><b>${esc(F.n)}</b><small dir="ltr">${esc(F.en)}</small></span></button>`;}).join("");}
 $("fgrid").onclick=e=>{const b=e.target.closest(".fcard");if(b) pickFam(+b.dataset.f);};
 // the exercise a ladder card shows: the one it is named after (not whatever step sits in the middle)
-// big pictures of the ladders (sculpt renders, media/lad/<thumbKey>.webp)
-const LADIMG=new Set(["90-degree-push-up-is994e", "dragon-squat-irdfbq", "feet-elevated-ring-row-1hfbste-r", "freestanding-handstand-1mfnu6q", "full-back-lever-jyxmgl", "full-elbow-lever-1y1cq8d", "full-front-lever-jmxu4f", "full-planche-tnvp1n", "hanging-leg-raise-1s0mhtz", "hollow-rocks-o687ng", "human-flag-1gx79na", "iron-cross-1ls0n3j-r", "l-sit-3kiih6", "one-arm-pull-up-4cgwsf", "pallof-press-adlmzg", "parallel-bar-dip-1pmekua", "pistol-squat-42do4a", "pull-up-1fx9hoo", "push-up-1fyil3n", "reverse-hyperextension-17fcp4o", "side-plank-fsra8z", "single-leg-calf-raise-f9xapd", "single-leg-rdl-1oskdae", "strict-bar-muscle-up-1n2l7au", "wall-hspu-negative-14cp232"]);
 function famRep(T,L){const steps=L?L.steps:T.ladders.flatMap(x=>x.steps),nmEn=L?lnEn(L.name):"";
   return steps.find(x=>x.ex===(L?CARDEX[L.name]:CARDEX[T.name]))||(L&&steps.filter(x=>!/Band|Negative|Assisted|Raise|Progression/i.test(x.ex)).find(x=>x.en===nmEn||x.ex===nmEn||x.ex==="Full "+nmEn))||steps[Math.min(steps.length-1,Math.floor(steps.length*0.55))];}
 function renderFam(){const F=FAM[lv.f];$("famname").textContent=F.n;$("famdesc").textContent=F.d;$("fhero").innerHTML=`<img src="media/fam/${F.img}.webp" alt="" class="fh-${F.img}">`;wheelSvg($("wheel2"),lv.f,true);
   $("lcards").innerHTML=F.L.map(r=>{const q=famRef(r);if(!q)return "";const T=TR()[q.ti],L=q.li<0?null:T.ladders[q.li];
     const he=L?lnHe(L.name):(SKILLNAME[T.name]||[T.name])[0],en=L?lnEn(L.name):(SKILLNAME[T.name]||["",""])[1];
-    const rep=famRep(T,L);
     const sub=L?"":`${T.ladders.length} פרקים`;
-    const k=thumbKey(rep.ex,!!rep.ring),big=LADIMG.has(k);
-    return `<button class="lcard${big?" ltile":""}" data-ti="${q.ti}" data-li="${q.li}">${big?`<img class="ltimg" src="media/lad/${k}.webp" alt="" decoding="async">`:`<span class="lthumb ill">${thumb(rep)}</span>`}<span class="ltxt"><b>${esc(he)}</b>${en?`<small dir="ltr">${esc(en)}</small>`:""}${sub?`<em>${sub}</em>`:""}</span>${(c=>`<span class="lstat">${ringSvg(c.pct*c.n,c.n)}<small>שלב ${c.cur}</small></span>`)(cardState(T,L))}</button>`;}).join("");}
+    const c=cardState(T,L);
+    return `<button class="lcard lrow" data-ti="${q.ti}" data-li="${q.li}"><span class="ltxt"><b>${esc(he)}</b>${en?`<small dir="ltr">${esc(en)}</small>`:""}</span><span class="lcnt">${c.cur>1&&c.cur<=c.n?`שלב ${c.cur} מתוך ${c.n}`:`${c.n} ${sub?"תרגילים":"שלבים"}`}</span><span class="lgo2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></span>${c.pct>0?`<i class="lbar" style="--p:${Math.round(c.pct*100)}%"></i>`:""}</button>`;}).join("");}
 function renderNext(){let x=null;try{x=JSON.parse(localStorage.getItem("cal-last")||"null")}catch(e){}
   const T=x&&TR()[x.t],steps=T?(x.l<0?T.ladders.flatMap(L=>L.steps):(T.ladders[x.l]||{steps:[]}).steps):[],s=steps[x?x.i:-1];
   $("nextcard").innerHTML=s?`<button class="nextc" id="nextgo"><span class="lthumb ill">${thumb(s)}</span><span class="ltxt"><small>להמשיך מאיפה שעצרת</small><b dir="ltr">${esc(s.en||s.ex)}</b>${s.he?`<em>${esc(s.he)}</em>`:""}</span><span class="gobtn">המשך ▶</span></button>`
