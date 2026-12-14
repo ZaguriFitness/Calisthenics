@@ -959,17 +959,16 @@ body.gdragging{overflow:hidden;touch-action:none}
 
 /* ================= CoachBuilder-style look ================= */
 /* the 3D emblem, dim, behind everything */
-body::before{content:"";position:fixed;z-index:0;pointer-events:none;left:50%;top:52%;width:min(92vw,520px);aspect-ratio:760/890;transform:translate(-50%,-50%);
-  background:url("media/bgmark.webp") center/contain no-repeat;opacity:.34}
-:root[data-theme="light"] body::before{opacity:.07}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body::before{opacity:.07}}
+body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;background:#000 url("media/bg.webp") center 42%/cover no-repeat;opacity:1}
+:root[data-theme="light"] body::before{opacity:.10}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body::before{opacity:.10}}
 .wrap{position:relative;z-index:1}
 /* a hint of the app colour in the black */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{background:radial-gradient(130% 60% at 50% 0%,rgba(var(--acr),.10),transparent 60%),#050507}}
 :root[data-theme="dark"] body{background:radial-gradient(130% 60% at 50% 0%,rgba(var(--acr),.10),transparent 60%),#050507}
 /* frames are tinted glass: the emblem shows through */
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--p3:linear-gradient(180deg,rgba(34,34,40,.72) 0%,rgba(18,18,22,.74) 60%,rgba(10,10,12,.80) 100%)}}
-:root[data-theme="dark"]{--p3:linear-gradient(180deg,rgba(34,34,40,.72) 0%,rgba(18,18,22,.74) 60%,rgba(10,10,12,.80) 100%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--p3:linear-gradient(180deg,rgba(38,38,44,.58) 0%,rgba(20,20,24,.60) 60%,rgba(10,10,12,.66) 100%);--w3:linear-gradient(180deg,rgba(6,6,7,.55) 0%,rgba(14,14,16,.5) 100%)}}
+:root[data-theme="dark"]{--p3:linear-gradient(180deg,rgba(38,38,44,.58) 0%,rgba(20,20,24,.60) 60%,rgba(10,10,12,.66) 100%);--w3:linear-gradient(180deg,rgba(6,6,7,.55) 0%,rgba(14,14,16,.5) 100%)}
 .lcard,#v-lib .card,#v-lib.hue .card,.nextc,.plcard,.gcard,.opt,.stepc,details.tr,.trow,.trec{border-radius:26px!important}
 /* header: logo in a glowing square, bold name */
 .apphead .logo{border-radius:14px;box-shadow:0 0 0 1.5px rgba(var(--acr),.85),0 0 18px rgba(var(--acr),.45);filter:none}
@@ -1090,7 +1089,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261214130853";
+const BUILD="20261214143129";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
