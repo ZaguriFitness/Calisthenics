@@ -1019,8 +1019,9 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 .lcard,.nextc,.plcard,.gcard,#v-lib .card,#v-lib.hue .card{background-image:var(--bhi),var(--p3)!important}
 
 /* ================= the same glass + depth everywhere (plans, editor, workout, trainees, filters, sheets) ================= */
-.prex,.tr2,.qres,.say,.hist,.tsec,.sblk,.scard,.plbox,.fsheet .fopts>*,.story,.whoh,.gsth,.tdbar{
+.prex,.qres,.say,.hist,.tsec,.sblk,.scard,.plbox,.fsheet .fopts>*,.story,.whoh,.gsth,.tdbar{
   background:var(--bhi),var(--p3)!important;border:1px solid var(--p3b)!important;box-shadow:var(--p3s)!important}
+.tr2{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 .prex{border-radius:22px!important}
 .pmex,.pmrow input,.pmhd,.plname,.plnewf input,.rnform input,.gnew input,.fname input,.trow select{background:var(--w3)!important;box-shadow:var(--w3s)!important;border-color:transparent!important}
 /* pop-up sheets: frosted glass over the background picture */
@@ -1170,7 +1171,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261214165223";
+const BUILD="20261214210927";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
