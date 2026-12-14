@@ -1002,12 +1002,12 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
   --bsh:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 5px rgba(0,0,0,.45),0 8px 16px -8px rgba(0,0,0,1),0 1px 3px rgba(0,0,0,.6)}}
 :root[data-theme="dark"]{--bhi:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 65%);
   --bsh:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 5px rgba(0,0,0,.45),0 8px 16px -8px rgba(0,0,0,1),0 1px 3px rgba(0,0,0,.6)}
-:is(#v-lib,#v-plan,#v-ses,#v-tmr,.mcard,.apphead) :is(button,select:not(.trow select),.lgo2):not(.fcard):not(.lcard):not(.tab):not(.sw):not(.reqlink):not(.pwx):not(.vbox){
+:is(#v-lib,#v-plan,#v-ses,#v-tmr,.mcard,.apphead) :is(button,select:not(.trow select),.lgo2):not(.fcard):not(.lcard):not(.tab):not(.sw):not(.reqlink):not(.pwx):not(.vbox):not(.cst){
   box-shadow:var(--bsh)!important}
-:is(#v-lib,#v-plan,#v-ses,#v-tmr,.mcard,.apphead) :is(button,select:not(.trow select),.lgo2):not(.fcard):not(.lcard):not(.tab):not(.sw):not(.reqlink):not(.pwx):not(.vbox):not(.on):not([aria-pressed="true"]):not(.tgo):not(.tpa):not(.plplus):not(.primary):not(.go):not(.thdone){
+:is(#v-lib,#v-plan,#v-ses,#v-tmr,.mcard,.apphead) :is(button,select:not(.trow select),.lgo2):not(.fcard):not(.lcard):not(.tab):not(.sw):not(.reqlink):not(.pwx):not(.vbox):not(.on):not([aria-pressed="true"]):not(.tgo):not(.tpa):not(.plplus):not(.primary):not(.go):not(.thdone):not(.cst){
   background-image:var(--bhi)!important}
 /* buttons in the app colour: a shine on top and a coloured glow */
-:is(#v-lib,#v-plan,#v-ses,#v-tmr,.mcard) :is(button.on,button[aria-pressed="true"],.tgo,.plplus,.primary,.go,.thdone):not(.tab):not(.sw):not(.vbox){
+:is(#v-lib,#v-plan,#v-ses,#v-tmr,.mcard) :is(button.on,button[aria-pressed="true"],.tgo,.plplus,.primary,.go,.thdone):not(.tab):not(.sw):not(.vbox):not(.cst){
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 6px rgba(0,0,0,.22),0 10px 20px -8px rgba(var(--acr),.75),0 1px 3px rgba(0,0,0,.4)!important}
 .thdone,.plplus{background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%)!important}
 /* a press pushes it in */
@@ -1171,7 +1171,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261214210927";
+const BUILD="20261214213531";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4064,7 +4064,11 @@ function cPaint(A,t){const box=$("circ");if(!box)return;const S=A.S,R=38;
   if(rd)rd.textContent=`סבב ${A.round} מתוך ${cCfg().N}`;
   const N=Math.max(1,Math.min(8,SG.n||4)),gs=cGroups(N),busy=new Set();
   gs.forEach(o=>{const at=(o.start+(t?A.pos:0))%S;busy.add(at);const el=box.querySelector(`.cgrp[data-g="${o.i}"]`);if(!el)return;
-    const k=gs.filter(q=>(q.start+(t?A.pos:0))%S===at).indexOf(o),[x,y]=cPt(at,S,R-10+k*6);el.style.left=x+"%";el.style.top=y+"%";});
+    const k=gs.filter(q=>(q.start+(t?A.pos:0))%S===at).indexOf(o),im=box.querySelector(`.cst[data-cs="${at}"] .cimg`);
+    const b=box.getBoundingClientRect(),r=im&&im.getBoundingClientRect();
+    if(r&&r.width&&b.width){   // on the picture's top-left corner, so it never hides a name or a face
+      el.style.left=((r.left-b.left+r.width*.12)/b.width*100)+"%";el.style.top=((r.top-b.top+r.height*.1+k*24)/b.height*100)+"%";}
+    else{const [x,y]=cPt(at,S,R-10+k*6);el.style.left=x+"%";el.style.top=y+"%";}});
   box.querySelectorAll(".cst").forEach(b=>b.classList.toggle("on",busy.has(+b.dataset.cs)));
   box.querySelectorAll(".carc").forEach(a=>a.classList.toggle("on",!!t&&!A.work));}
 function cRun(){clearInterval(cIv);cLast=null;cTick();if(SG.ct&&SG.ct.p==null)cIv=setInterval(cTick,200);}
