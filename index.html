@@ -1029,6 +1029,52 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 :root[data-theme="light"] .mcard{background:rgba(250,250,252,.84)!important}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .mcard{background:rgba(250,250,252,.84)!important}}
 .modal{background:rgba(0,0,0,.35)!important}
+
+/* ================= strength circuit ================= */
+.circ{position:relative;width:100%;max-width:400px;aspect-ratio:1;margin:6px auto 4px}
+.circ>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ctrack{fill:none;stroke:rgba(127,127,135,.18);stroke-width:.6;stroke-dasharray:1.2 1.6}
+.carc{fill:none;stroke:rgba(var(--acr),.55);stroke-width:1.1;stroke-linecap:round;transition:stroke .3s,stroke-width .3s}
+.carc.on{stroke:var(--ac);stroke-width:1.7;filter:drop-shadow(0 0 1.5px rgba(var(--acr),.9))}
+.cst{position:absolute;transform:translate(-50%,-50%);width:var(--sz);display:grid;justify-items:center;gap:3px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--ink);font:inherit;cursor:pointer;z-index:2}
+.cst .cimg{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#050505;display:block;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12),0 10px 20px -10px rgba(0,0,0,.95),0 0 0 3px rgba(0,0,0,.25);transition:box-shadow .3s,transform .3s}
+.cst .cimg img{width:100%;height:100%;object-fit:cover;display:block}
+.cst.on .cimg{box-shadow:inset 0 0 0 2px var(--ac),0 0 18px rgba(var(--acr),.55),0 10px 20px -10px rgba(0,0,0,.95)}
+.cst b{font-size:.74rem;font-weight:800;line-height:1.15;text-align:center;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.cnum{position:absolute;top:-2px;inset-inline-start:-2px;width:20px;height:20px;border-radius:50%;background:var(--ac);color:#111;font-style:normal;font-weight:900;font-size:.72rem;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.cgrp{position:absolute;transform:translate(-50%,-50%);z-index:3;display:flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;background:var(--gc);color:#111;font-weight:900;font-size:.78rem;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 10px -3px rgba(0,0,0,.8);transition:left .9s cubic-bezier(.4,0,.2,1),top .9s cubic-bezier(.4,0,.2,1);left:50%;top:50%}
+.cgrp small{font-size:.66rem;opacity:.75;font-weight:800}
+.cgrp small::before{content:"·";margin-inline-end:2px}
+.cmid{position:absolute;left:50%;top:50%;width:40%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;align-content:center;gap:0;text-align:center;
+  background:var(--p3);box-shadow:var(--p3s);border:1px solid var(--p3b)}
+.cmid svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.crk{fill:none;stroke:rgba(127,127,135,.18);stroke-width:5}
+.cpr{fill:none;stroke:var(--ac);stroke-width:5;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:0;transition:stroke-dashoffset .25s linear,stroke .3s}
+.crest .cpr{stroke:#4FC3F7}
+.cph{position:relative;font-size:.72rem;font-weight:800;color:var(--muted)}
+.cwork .cph{color:var(--ac)}.crest .cph{color:#4FC3F7}.cpaused .cph::after{content:" · מושהה"}
+.cdig{position:relative;font-size:clamp(1.6rem,8vw,2.3rem);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.cmid small{position:relative;font-size:.62rem;color:var(--muted);font-weight:700;max-width:90%}
+.cbtns{display:flex;justify-content:center;gap:10px;margin:6px 0 10px}
+.cbt{font:inherit;font-weight:900;padding:12px 22px;border-radius:999px;border:1px solid var(--p3b);background:var(--p3);color:var(--ink);cursor:pointer}
+.cbt.cgo{background:var(--ac)!important;color:#111;border-color:transparent}
+.ccfg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+.ccfg>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;padding:8px 10px;border-radius:16px;background:var(--w3);box-shadow:var(--w3s)}
+.ccfg>div span{grid-column:1/-1;font-size:.72rem;font-weight:800;color:var(--muted)}
+.ccfg>div b{text-align:center;font-weight:900}
+.ccfg button{font:inherit;font-weight:900;width:34px;height:34px;border-radius:50%;border:1px solid var(--p3b);background:var(--p3);color:var(--ink);cursor:pointer;padding:0}
+.ccfg button:disabled{opacity:.35}
+.ctot{grid-column:1/-1;margin:2px 0 0;font-size:.74rem;color:var(--muted);text-align:center}
+.ctip{margin:6px 0 10px;font-size:.78rem;color:var(--muted);text-align:center}
+.gvers{margin-top:8px}.gvers>summary{cursor:pointer;font-weight:800;padding:10px 4px;color:var(--muted)}
+.cpk{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}
+.cpo{font:inherit;display:grid;justify-items:center;gap:5px;padding:8px 4px;border-radius:16px;border:1px solid var(--p3b);background:var(--p3);color:var(--ink);cursor:pointer}
+.cpo .cimg{width:64px;height:64px;border-radius:50%;overflow:hidden;background:#050505;display:block}
+.cpo .cimg img{width:100%;height:100%;object-fit:cover;display:block}
+.cpo b{font-size:.75rem;text-align:center;line-height:1.2}
+.cpo.on{border-color:var(--ac)!important;box-shadow:0 0 0 1px var(--ac),0 8px 18px -8px rgba(var(--acr),.7)!important}
+.cdel{font:inherit;font-weight:800;margin-top:6px;padding:12px;border-radius:999px;border:1px solid rgba(255,90,90,.5);background:transparent;color:#FF7070;cursor:pointer}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1124,7 +1170,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261214162445";
+const BUILD="20261214165223";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3951,6 +3997,99 @@ function gGroups(N){if(N<=2)return [N];if(N===3)return [1,1,1];
   const G=Math.min(4,Math.ceil(N/2)),out=Array(G).fill(0);for(let i=0;i<N;i++)out[i%G]++;return out;}
 const GNAMES=["א׳","ב׳","ג׳","ד׳"];
 // a station: the exercise and every step of it (swipe for harder), with "⇄ החלפה" to pick another exercise
+
+// ================= strength circuit: stations on a circle, groups rotate, one automatic work / rest timer =================
+const CDEF={pp:[["משיכה אנכית","מתח"],["דחיפה אנכית","מקבילים"],["דחיפה אופקית","שכיבות סמיכה"],["ליבה","L-Sit / V-Sit"]],
+  lc:[["רגליים","סקוואטים ותרגילים על רגל אחת"],["ליבה","Hollow / אנטי-אקסטנזיה"],["רגליים","שרשרת אחורית"],["ליבה","צד"]],
+  fb:[["משיכה אנכית","מתח"],["רגליים","סקוואטים ותרגילים על רגל אחת"],["דחיפה אופקית","שכיבות סמיכה"],["משיכה אופקית","חתירה"]]};
+const CEXTRA=[["משיכה אופקית","חתירה"],["דחיפה אנכית","דחיפה מעל הראש"],["ליבה","תלייה"],["רגליים","שרשרת אחורית"],["דחיפה אנכית","דיפס"],["ליבה","צד"]];
+// the picture on a station: the exercise the station is known by
+const CEX={"מתח":"Pull-Up","מקבילים":"Parallel Bar Dip","שכיבות סמיכה":"Push-Up","L-Sit / V-Sit":"Seated Leg Lift — Compression Lift","חתירה":"Australian Row — מנח זקוף",
+  "דיפס":"Parallel Bar Dip","דחיפה מעל הראש":"Pike Push-Up","סקוואטים ותרגילים על רגל אחת":"Bodyweight Squat","Hollow / אנטי-אקסטנזיה":"Hollow Body Hold","שרשרת אחורית":"Glute Bridge","צד":"Side Plank","תלייה":"Hanging Knee Raise"};
+const CGC=["var(--ac)","#4FC3F7","#B388FF","#FFD54F"];
+const cPre=()=>(GSTR.find(x=>x[0]===SG.str)||GSTR[0])[0];
+const cN=()=>{SG.cn=SG.cn||{};return Math.max(2,Math.min(8,SG.cn[cPre()]||4));};
+const cSlot=i=>"k:"+cPre()+":"+i;
+const cDef=i=>(CDEF[cPre()]||CDEF.pp)[i]||CEXTRA[(i-4+CEXTRA.length*4)%CEXTRA.length];
+const cSt=()=>Array.from({length:cN()},(_,i)=>gRef(cSlot(i),cDef(i)));
+const cCfg=()=>({W:Math.max(5,SG.cw||40),R:Math.max(0,SG.cr==null?20:SG.cr),N:Math.max(1,SG.cR||4)});
+const cTotal=()=>{const c=cCfg(),S=cN();return S*c.N*(c.W+c.R)-c.R;};
+const cMMSS=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0");};
+function cRepStep(L){const want=CEX[L.l];return L.steps.find(s=>s.ex===want)||L.steps[Math.min(L.steps.length-1,Math.floor(L.steps.length*0.5))];}
+// where things are at a moment of the timer (e = seconds since start)
+function cAt(e){const c=cCfg(),S=cN(),P=c.W+c.R,NI=S*c.N,T=NI*P-c.R;
+  if(e>=T)return {done:true,k:NI-1,work:false,left:0,pos:NI-1,NI,S,round:c.N,ph:0};
+  const k=Math.floor(e/P),r=e-k*P,work=r<c.W;
+  return {k,work,left:work?c.W-r:P-r,pos:work?k:k+1,NI,S,round:Math.floor(k/S)+1,ph:work?r/c.W:(r-c.W)/Math.max(1,c.R)};}
+const cEl=()=>{const t=SG.ct;if(!t)return 0;return t.p!=null?t.p:(Date.now()-t.t0)/1000;};
+function cGroups(N){const GR=gGroups(N).slice(0,cN());return GR.map((g,i)=>({g,i,start:Math.floor(i*cN()/GR.length)}));}
+const cPt=(i,S,r)=>{const a=(-90+360*i/S)*Math.PI/180;return [50+r*Math.cos(a),50+r*Math.sin(a)];};
+function circHtml(N){const S=cN(),st=cSt(),c=cCfg(),R=38,gap=Math.min(17,360/S*0.3),sz=S<=4?23:S<=6?20:17;
+  let arcs="";for(let i=0;i<S;i++){const a1=-90+360*i/S+gap,a2=-90+360*(i+1)/S-gap,P=a=>[50+R*Math.cos(a*Math.PI/180),50+R*Math.sin(a*Math.PI/180)];
+    const [x1,y1]=P(a1),[x2,y2]=P(a2);arcs+=`<path class="carc" data-a="${i}" d="M${x1.toFixed(2)} ${y1.toFixed(2)} A${R} ${R} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" marker-end="url(#carh)"/>`;}
+  const stns=st.map((x,i)=>{const L=LAD(gK(x));if(!L)return "";const [px,py]=cPt(i,S,R),sp=cRepStep(L);
+    return `<button class="cst" data-cs="${i}" style="left:${px}%;top:${py}%;--sz:${sz}%"><span class="cimg">${thumb(sp)}</span><i class="cnum">${i+1}</i><b>${esc(lnHe(L.l))}</b></button>`;}).join("");
+  const grs=cGroups(N).map(o=>`<span class="cgrp" data-g="${o.i}" style="--gc:${CGC[o.i%4]}">${GNAMES[o.i]}<small>${o.g}</small></span>`).join("");
+  const run=SG.ct&&SG.ct.p==null,paused=SG.ct&&SG.ct.p!=null;
+  return `<div class="circ" id="circ"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="carh" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ac)"/></marker></defs>
+      <circle cx="50" cy="50" r="${R}" class="ctrack"/>${arcs}</svg>${stns}${grs}
+    <div class="cmid"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="crk"/><circle cx="50" cy="50" r="46" class="cpr" id="cpr" pathLength="1000"/></svg>
+      <span class="cph" id="cph">מוכן</span><b class="cdig" id="cdig" dir="ltr">${cMMSS(c.W)}</b><small id="crd">סבב 1 מתוך ${c.N}</small></div></div>
+    <div class="cbtns">${run?`<button class="cbt cpause" data-cc="pause">⏸ השהה</button>`:`<button class="cbt cgo" data-cc="go">▶ ${paused?"המשך":"התחל"}</button>`}${SG.ct?`<button class="cbt" data-cc="stop">⏹ איפוס</button>`:""}</div>
+    <div class="ccfg">
+      <div><span>עבודה</span><button data-cc="w-">−</button><b>${c.W} שנ׳</b><button data-cc="w+">+</button></div>
+      <div><span>מנוחה ומעבר</span><button data-cc="r-">−</button><b>${c.R} שנ׳</b><button data-cc="r+">+</button></div>
+      <div><span>סבבים</span><button data-cc="n-">−</button><b>${c.N}</b><button data-cc="n+">+</button></div>
+      <div><span>תחנות</span><button data-cc="s-"${S<=2?" disabled":""}>−</button><b>${S}</b><button data-cc="s+"${S>=8?" disabled":""}>+</button></div>
+      <p class="ctot">סבב = מעבר אחד בכל התחנות · ${S*c.N} תחנות בסך הכל · ${cMMSS(cTotal())} דק׳</p></div>
+    <p class="ctip">לוחצים על תחנה כדי להחליף את התרגיל. ${cGroups(N).length>1?"כל קבוצה מתחילה בתחנה אחרת ועוברת עם החץ.":""}</p>`;}
+// --- the running timer: sounds and the moving parts
+let cIv=0,cLast=null,actx=null;
+function tone(f,d,v){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
+  const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(v||.6,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.05);}catch(e){}}
+const cWorkSnd=()=>{tone(988,.18);setTimeout(()=>tone(1319,.5),190);try{navigator.vibrate&&navigator.vibrate([120,60,220])}catch(e){}};
+const cRestSnd=()=>{tone(523,.75);try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}};
+function cTick(){const t=SG.ct;if(!t){clearInterval(cIv);cPaint(cAt(0),null);return;}const e=cEl(),A=cAt(e),run=t.p==null;
+  if(run&&cLast){if(A.done&&!cLast.done){clearInterval(cIv);SG.ct=null;sgSave();wakeOff();alarmUp("מעגל הכוח הסתיים 💪");cLast=null;if(view==="ses")renderSes();return;}
+    if(A.k!==cLast.k||A.work!==cLast.work){if(A.work)cWorkSnd();else cRestSnd();}
+    else{const s=Math.ceil(A.left);if(s<=3&&s>=1&&s!==Math.ceil(cLast.left))tone(A.work?660:880,.12,.45);}}
+  cLast=A;cPaint(A,t);}
+function cPaint(A,t){const box=$("circ");if(!box)return;const S=A.S,R=38;
+  const dig=$("cdig"),ph=$("cph"),pr=$("cpr"),rd=$("crd");
+  if(dig)dig.textContent=cMMSS(A.left);
+  if(ph){ph.textContent=!t?"מוכן":A.work?"עבודה":"מנוחה · מעבר";box.classList.toggle("cwork",!!t&&A.work);box.classList.toggle("crest",!!t&&!A.work);box.classList.toggle("cpaused",!!t&&t.p!=null);}
+  if(pr)pr.style.strokeDashoffset=String(Math.round(1000*(t?A.ph:0)));
+  if(rd)rd.textContent=`סבב ${A.round} מתוך ${cCfg().N}`;
+  const N=Math.max(1,Math.min(8,SG.n||4)),gs=cGroups(N),busy=new Set();
+  gs.forEach(o=>{const at=(o.start+(t?A.pos:0))%S;busy.add(at);const el=box.querySelector(`.cgrp[data-g="${o.i}"]`);if(!el)return;
+    const k=gs.filter(q=>(q.start+(t?A.pos:0))%S===at).indexOf(o),[x,y]=cPt(at,S,R-10+k*6);el.style.left=x+"%";el.style.top=y+"%";});
+  box.querySelectorAll(".cst").forEach(b=>b.classList.toggle("on",busy.has(+b.dataset.cs)));
+  box.querySelectorAll(".carc").forEach(a=>a.classList.toggle("on",!!t&&!A.work));}
+function cRun(){clearInterval(cIv);cLast=null;cTick();if(SG.ct&&SG.ct.p==null)cIv=setInterval(cTick,200);}
+function cCmd(k){const c=cCfg();SG.cn=SG.cn||{};
+  if(k==="go"){SND.prime();tone(1,.01,.001);if(!SG.ct)SG.ct={t0:Date.now()};else if(SG.ct.p!=null){SG.ct.t0=Date.now()-SG.ct.p*1000;SG.ct.p=null;}wakeOn();if(cEl()<0.3)cWorkSnd();}
+  else if(k==="pause"&&SG.ct){SG.ct.p=cEl();wakeOff();}
+  else if(k==="stop"){SG.ct=null;wakeOff();}
+  else if(k==="w-")SG.cw=Math.max(5,c.W-5);else if(k==="w+")SG.cw=Math.min(600,c.W+5);
+  else if(k==="r-")SG.cr=Math.max(0,c.R-5);else if(k==="r+")SG.cr=Math.min(300,c.R+5);
+  else if(k==="n-")SG.cR=Math.max(1,c.N-1);else if(k==="n+")SG.cR=Math.min(10,c.N+1);
+  else if(k==="s-"){const n=cN();if(n>2){delete gCust()[cSlot(n-1)];SG.cn[cPre()]=n-1;}}
+  else if(k==="s+"){const n=cN();if(n<8)SG.cn[cPre()]=n+1;}
+  sgSave();const y=window.scrollY;renderSes();window.scrollTo(0,y);}
+// tapping a station: pick another exercise (or take the station out)
+function cPick(i){const cur=LAD(gK(cSt()[i])),S=cN();
+  const h=`<p class="mcap">תחנה ${i+1}</p><h3 class="mtitle">בחירת תרגיל לתחנה</h3>
+    <div class="cpk">${LADS.filter(x=>x.ci===0).map(L=>`<button class="cpo${cur&&cur.key===L.key?" on":""}" data-cpick="${i}" data-v="${esc(L.t+"|"+L.l)}"><span class="cimg">${thumb(cRepStep(L))}</span><b>${esc(lnHe(L.l))}</b></button>`).join("")}</div>
+    ${S>2?`<button class="cdel" data-cdel="${i}">הוצאת התחנה מהמעגל</button>`:""}`;
+  $("mbody").innerHTML=h;modalIn();document.body.classList.add("noscroll");}
+$("sbody").addEventListener("click",e=>{const b=e.target.closest("[data-cc],[data-cs]");if(!b)return;e.stopPropagation();e.preventDefault();
+  if(b.dataset.cc)cCmd(b.dataset.cc);else cPick(+b.dataset.cs);},true);
+setTimeout(()=>{if(SG.ct&&SG.ct.p==null)cRun();},0);
+$("mbody").addEventListener("click",e=>{const b=e.target.closest("[data-cpick],[data-cdel]");if(!b)return;const before=gSnap(),cu=gCust();
+  if(b.dataset.cpick!=null){cu[cSlot(+b.dataset.cpick)]=b.dataset.v.split("|");}
+  else{const i=+b.dataset.cdel,n=cN(),refs=cSt();for(let j=i;j<n-1;j++)cu[cSlot(j)]=refs[j+1];delete cu[cSlot(n-1)];SG.cn[cPre()]=n-1;}
+  gCommit(before);sgSave();closeCard();const y=window.scrollY;renderSes();window.scrollTo(0,y);});
 function gStation(ref,letter,slot){const L=LAD(gK(ref));if(!L)return "";
   const head=gEdit===slot?gSel(L,slot):`<b>${esc(lnHe(L.l))}</b><button class="gswap" data-slot="${slot}">⇄ החלפה</button>`;
   return `<div class="gst"><div class="gsth"><i>${letter}</i>${head}</div>
@@ -3984,30 +4123,15 @@ function renderSes(){const N=Math.max(1,Math.min(8,SG.n||4)),O=gOrder(),cu=gCust
   B.w=n=>blk(n,"חימום",8,"כולם ביחד, מלמעלה למטה",`<ol class="gwl">${GWARM.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join("")}</ol>`,"w");
   B.s=n=>blk(n,"מיומנות: "+esc(sk[1]),12,"כולם ביחד, בתורות: ניסיון אחד איכותי, והבא בתור",
     `<p class="gtip">כל אחד בגרסה שמתאימה לו. בזמן שאחד מנסה, האחרים נחים, וזה הזמן לתקן טכניקה.</p>${gStation(gRef("s:"+sk[0],sk[2][sk[2].length-1]),"★","s:"+sk[0])}${reset("s:"+sk[0])}`,"s");
-  B.c=n=>{let org,stations;const slotOf=x=>"c:"+st[0]+":"+ST.indexOf(x);
-    const nm=x=>{const L=LAD(gK(x));return esc(L?lnHe(L.l):"");};
-    if(G===1){stations=ST;org=`<ol class="gsteps"><li>${N===1?"מתאמן אחד, עובר לבד על כל התרגילים.":"שניכם עובדים יחד באותו תרגיל: אחד עושה סט, השני נח, ומחליפים."}</li>
-      <li>מתחילים ב<b>${nm(ST[0])}</b> ו<b>${nm(ST[1])}</b> לסירוגין: סט של זה, סט של זה. 3 פעמים כל אחד.</li>
-      <li>אחר כך אותו דבר עם <b>${nm(ST[2])}</b> ו<b>${nm(ST[3])}</b>.</li></ol>`;}
-    else{stations=G===2?ST:ST.slice(0,Math.min(4,G));
-      const who=N===3?"מתאמן":"קבוצה",parts=G===2?[[stations[0],stations[1]],[stations[2],stations[3]]]:[stations];
-      org=`<ol class="gsteps"><li><b>תחנה</b> היא מקום באולם עם תרגיל אחד. מסדרים ${parts[0].length} תחנות: ${parts[0].map(x=>"<b>"+nm(x)+"</b>").join(", ")}.</li>
-      <li>${N===3?"כל מתאמן מתחיל בתחנה אחרת.":`מתחלקים ל-${G} קבוצות (${GR.join(" + ")} אנשים), כל קבוצה מתחילה בתחנה אחרת. בקבוצה של 2: אחד עושה סט, השני נח, ומחליפים.`}</li>
-      <li>אחרי סט, כולם עוברים יחד לתחנה הבאה. בטבלה, כל עמודה מראה לאן ה${who} שלה הולכת, מלמעלה למטה.</li>
-      <li>כשגמרתם את הטבלה, חוזרים עליה מההתחלה. 3 פעמים בסך הכל.</li>
-      ${parts.length>1?`<li>אחר כך מחליפים את התחנות ל${parts[1].map(x=>"<b>"+nm(x)+"</b>").join(" ו")}, ועושים את חלק ב׳ באותה צורה.</li>`:""}</ol>
-        ${parts.map((part,pi,all)=>`${all.length>1?`<p class="glbl">חלק ${GNAMES[pi]}</p>`:""}
-        <table class="grot"><tr><th></th>${GR.map((g,i)=>`<th>${who} ${GNAMES[i]}${N>3?` <small>(${g})</small>`:""}</th>`).join("")}</tr>
-        ${part.map((_,r)=>`<tr><td>סט ${r+1}</td>${GR.map((g,i)=>{const x=part[(i+r)%part.length],L=LAD(gK(x)),sl=slotOf(x);
-          return `<td>${gEdit===sl?gSel(L,sl):`<button class="gcell" data-slot="${sl}">${esc(L?lnHe(L.l):"")}</button>`}</td>`;}).join("")}</tr>`).join("")}</table>`).join("")}`;}
-    return blk(n,"כוח: "+esc(st[1]),25,G===1?"סופרסטים, מנוחה 60–90 שנ׳":"תחנות בסבב",org+stations.map((x,i)=>gStation(x,String(i+1),slotOf(x))).join("")+reset("c:"+st[0]+":"),"c");};
+  B.c=n=>blk(n,"כוח: "+esc(st[1]),Math.max(1,Math.round(cTotal()/60)),`מעגל של ${cSt().length} תחנות · ${SG.cR||4} סבבים`,
+    circHtml(N)+`<details class="gvers"><summary>הגרסה של כל מתאמן בכל תחנה</summary>${cSt().map((x,i)=>gStation(x,String(i+1),cSlot(i))).join("")}</details>`+reset("k:"+st[0]+":"),"c");
   B.f=n=>blk(n,"ליבה",8,"כולם ביחד במעגל: 30 שנ׳ עבודה, 15 שנ׳ מנוחה, 3 סבבים",GFIN.map((r,i)=>gStation(gRef("f:"+i,r),"C"+(i+1),"f:"+i)).join("")+reset("f:"),"f");
   B.r=n=>blk(n,"שחרור",5,"כולם ביחד",`<ol class="gwl"><li><b>כתפיים וחזה</b><span>מתיחה על המוט או בדלת · 30 שנ׳</span></li><li><b>מפשעה וירך אחורית</b><span>30 שנ׳ לכל צד</span></li><li><b>תלייה רפויה</b><span>על המוט · 20–30 שנ׳</span></li></ol>`,"r");
   let h=`<h2 class="plh">אימון קבוצתי</h2>${pick}`;
   O.forEach((k,i)=>{h+=B[k](i+1);});
   const changed=!!SG.order||Object.keys(cu).length>0;
   if(gUndo.length||gRedo.length||changed)h+=`<div class="gundo">${gUndo.length?`<button class="gun">↶ חזור צעד</button>`:""}${gRedo.length?`<button class="gre">צעד קדימה ↷</button>`:""}${changed?`<button class="gorig">חזרה למקור</button>`:""}</div>`;
-  $("sbody").innerHTML=h;}
+  $("sbody").innerHTML=h;cRun();}
 // ---- long press on an empty spot of a frame: the class folds to its titles (like moving an app icon), the frame
 // follows the finger and the others make room; let go and it unfolds in the new order ----
 (function(){let lp=null,drag=null;const host=$("sbody");
