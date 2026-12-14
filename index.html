@@ -1124,7 +1124,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261214150737";
+const BUILD="20261214162445";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3369,6 +3369,9 @@ const LADS=[];
 DATA.forEach((c,ci)=>c.tracks.forEach((t,ti)=>t.ladders.forEach((l,li)=>LADS.push({key:c.name+" › "+t.name+" › "+l.name,ci,ti,li,t:t.name,l:l.name,steps:l.steps}))));
 const LAD=k=>LADS.find(x=>x.key===k);
 const K=(t,l)=>(LADS.find(x=>x.ci===0&&x.t===t&&x.l===l)||{}).key;
+// a parallel-bars station for the group class: the dips path as done on the bars (support, negatives, dips, weighted)
+{const D=LAD(K("דחיפה אנכית","דיפס"));if(D){const PB=["Support Hold — רגליים על הקרקע","Parallel Bar Support Hold","Negative Dip","Band-Assisted Dip","Parallel Bar Dip","Weighted Dip"];
+  LADS.splice(LADS.indexOf(D)+1,0,{key:D.key.replace(/דיפס$/,"מקבילים"),ci:0,ti:D.ti,li:-2,t:D.t,l:"מקבילים",virt:D.key,steps:D.steps.filter(s=>PB.includes(s.ex))})}}
 const KP=K("משיכה אנכית","מתח"), KR=K("משיכה אופקית","חתירה"), KPU=K("דחיפה אופקית","שכיבות סמיכה"), KD=K("דחיפה אנכית","דיפס"),
   KO=K("דחיפה אנכית","דחיפה מעל הראש"), KSQ=K("רגליים","סקוואטים ותרגילים על רגל אחת"), KH=K("רגליים","שרשרת אחורית"),
   KCA=K("רגליים","תאומים"), KHO=K("ליבה","Hollow / אנטי-אקסטנזיה"), KHA=K("ליבה","תלייה"), KAR=K("ליבה","אנטי-רוטציה"),
@@ -3421,7 +3424,11 @@ const csave=()=>{try{localStorage.setItem(CK,JSON.stringify(CO))}catch(e){}};
 const grpTr=()=>CO.trainees.filter(t=>t.grp);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const trById=id=>CO.trainees.find(t=>t.id===id);
-const lvIdx=(tr,k)=>{const L=LAD(k),n=tr.lv&&tr.lv[k];return L&&n?L.steps.findIndex(s=>s.ex===n):-1};
+const lvIdx=(tr,k)=>{const L=LAD(k),n=tr.lv&&tr.lv[k];if(L&&n)return L.steps.findIndex(s=>s.ex===n);
+  // parallel bars: no level of its own yet → the trainee's dips level (the nearest bars step at or below it)
+  if(L&&L.virt&&tr.lv&&tr.lv[L.virt]){const S=LAD(L.virt),si=S.steps.findIndex(s=>s.ex===tr.lv[L.virt]);let best=-1;
+    L.steps.forEach((s,i)=>{if(S.steps.indexOf(s)<=si)best=i;});return best;}
+  return -1};
 const exName=s=>s.en||s.ex;
 const exFull=s=>s.he?`${s.he} | ${exName(s)}`:exName(s);
 const exByKey=(k,ex)=>{const L=LAD(k),s=L&&L.steps.find(x=>x.ex===ex);return s?exFull(s):ex};
@@ -3489,7 +3496,7 @@ function renderTr(){
   const tr=trById(plWho);if(!tr){$("trlist").innerHTML="";return;}
   // levels: only the ladders this trainee has a level on, one compact row each (- / + to move a step)
   const keys=Object.keys(tr.lv||{}).filter(k=>LAD(k)&&lvIdx(tr,k)>=0);
-  const others=LADS.filter(L=>!keys.includes(L.key));
+  const others=LADS.filter(L=>!L.virt&&!keys.includes(L.key));
   const hist=CO.log.flatMap(g=>(g.ch||[]).filter(c=>c.id===tr.id).map(c=>({...c,d:g.d}))).slice(-5).reverse();
   $("trlist").innerHTML=`<div class="tr2" data-id="${esc(tr.id)}">
     <div class="tsec">${trContact(tr)}
