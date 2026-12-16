@@ -5,7 +5,7 @@ const [part,np]=process.argv.slice(2).map(Number);fs.mkdirSync(SP+'/h/thraw',{re
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const ctx=await b.newContext({viewport:{width:500,height:500}});
   await ctx.route('https://cdnjs.cloudflare.com/**',r=>r.fulfill({path:SP+'/three/package/build/three.min.js',contentType:'application/javascript'}));
-  const p=await ctx.newPage();await p.goto('http://localhost:8765/');await p.waitForTimeout(500);
+  const p=await ctx.newPage();await p.goto('http://localhost:8765/?nointro');await p.waitForTimeout(500);
   const list=await p.evaluate(()=>{const seen=new Set(),out=[];for(const c of DATA)for(const t of c.tracks)for(const l of t.ladders)for(const s of l.steps){const k=thumbKey(s.ex,!!s.ring);if(!seen.has(k)){seen.add(k);out.push([s.ex,!!s.ring,k]);}}return out;});
   const mine=list.filter((_,i)=>i%np===part);
   for(const [ex,ring,key] of mine){

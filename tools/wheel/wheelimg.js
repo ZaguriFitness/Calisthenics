@@ -8,7 +8,7 @@ const F=[["pull","Standing Calf Raise",["lats","rhomboids","traps","delts_rear",
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const ctx=await b.newContext({viewport:{width:700,height:700}});
   await ctx.route('https://cdnjs.cloudflare.com/**',r=>r.fulfill({path:SP+'/three/package/build/three.min.js',contentType:'application/javascript'}));
-  const p=await ctx.newPage();await p.goto('http://localhost:8765/');
+  const p=await ctx.newPage();await p.goto('http://localhost:8765/?nointro');
   for(const [name,ex,mus,az,el,ty,df] of F){
     const url=await p.evaluate(async([ex,mus,az,el,ty,df])=>{const D=TD.dbg;await D.load();const M=await D.loadModel();
       const a=new Float32Array(32);for(const m of mus){const i=M.meta.groups.indexOf(m);if(i>0)a[i]=1;}
