@@ -1211,7 +1211,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261216141649";
+const BUILD="20261217181811";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -2726,7 +2726,16 @@ function poseModel(Mo,k,cfg){
         if(pp!=null){while(phi-pp>Math.PI)phi-=2*Math.PI;while(phi-pp<-Math.PI)phi+=2*Math.PI;}
         P[s]=phi;t.phi=phi*180/Math.PI;
         const sh=Math.max(-1.66,Math.min(1.66,phi*0.5));W[L[1]+s]=Wl.clone().multiply(new T.Quaternion().setFromAxisAngle(ax,sh));}
-      else{if(Mo._phi) Mo._phi[s]=null;if(Mo._rq) Mo._rq[s]=null;}
+      else{if(Mo._phi) Mo._phi[s]=null;if(Mo._rq) Mo._rq[s]=null;
+        // a free hand (holding nothing) turns its palm toward the other hand, as people hold their arms
+        // (arms up in a dead bug, forward, overhead, down at the sides); a forearm along the shoulders keeps its turn
+        const ax=rr.r2.clone().normalize(),aw=ax.clone().applyQuaternion(Wl),so=s==="L"?"R":"L";
+        const inw=wpos("uarm"+so).sub(wpos("uarm"+s)).normalize();
+        const ip=inw.addScaledVector(aw,-inw.dot(aw)),il=ip.length();
+        if(il>0.35){ip.normalize();const Np=v(HAND_N[s]).applyQuaternion(Wl);Np.addScaledVector(aw,-Np.dot(aw)).normalize();
+          const phi=Math.atan2(aw.dot(new T.Vector3().crossVectors(Np,ip)),Np.dot(ip))*Math.min(1,(il-0.35)/0.25);
+          Qh2=Wl.clone().multiply(new T.Quaternion().setFromAxisAngle(ax,phi));
+          W[L[1]+s]=Wl.clone().multiply(new T.Quaternion().setFromAxisAngle(ax,Math.max(-1.66,Math.min(1.66,phi*0.5))));}}
       W[L[2]+s]=Qh2;}
     else {// feet: flat on what they stand on, pointed when free; a free foot close to the floor turns flat too
       const nf=cfg.g&&t.w<0.5?Math.max(0,Math.min(1,(GROUND()+24-r.Wp.y)/14)):0;
