@@ -1217,7 +1217,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261217202627";
+const BUILD="20261217203036";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4207,7 +4207,7 @@ function circHtml(N){const S=cN(),st=cSt(),c=cCfg(),R=38,gap=Math.min(17,360/S*0
       <div><span>מנוחה ומעבר</span><button data-cc="r-">−</button><b>${c.R} שנ׳</b><button data-cc="r+">+</button></div>
       <div><span>סבבים</span><button data-cc="n-">−</button><b>${c.N}</b><button data-cc="n+">+</button></div>
       <div><span>תחנות</span><button data-cc="s-"${S<=2?" disabled":""}>−</button><b>${S}</b><button data-cc="s+"${S>=8?" disabled":""}>+</button></div>
-      <p class="ctot">סבב = מעבר אחד בכל התחנות · ${S*c.N} תחנות בסך הכל · ${cMMSS(cTotal())} דק׳</p></div>
+      <p class="ctot">${S} תחנות × ${c.N} סבבים · ${cMMSS(cTotal())} דק׳</p></div>
     <p class="ctip">לוחצים על תחנה כדי להחליף את התרגיל. ${cGroups(N).length>1?"כל קבוצה מתחילה בתחנה אחרת ועוברת עם החץ.":""}</p>`;}
 // --- the running timer: sounds and the moving parts
 let cIv=0,cLast=null,actx=null;
