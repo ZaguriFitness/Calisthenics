@@ -551,12 +551,13 @@ h1,h2,h3,.cat,.ladhead h2,.num,.tab,.track,.prow b{font-family:var(--display)}
 .thseg button[aria-pressed="true"]{background:var(--ac);color:#111}
 .thnote{margin:6px 0 0;color:var(--muted);font-size:.78rem}
 /* ---- screen transitions ---- */
-@keyframes vInF{from{opacity:0;transform:translate3d(-28px,0,0)}to{opacity:1;transform:none}}
-@keyframes vInB{from{opacity:0;transform:translate3d(28px,0,0)}to{opacity:1;transform:none}}
-@keyframes vInU{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
-.vin-f{animation:vInF .34s cubic-bezier(.22,.8,.24,1)}
-.vin-b{animation:vInB .34s cubic-bezier(.22,.8,.24,1)}
-.vin-u{animation:vInU .3s cubic-bezier(.22,.8,.24,1)}
+/* screen changes: a soft fade only; a sideways slide read as a jolt of the whole screen on the phone */
+@keyframes vInF{from{opacity:0}to{opacity:1}}
+@keyframes vInB{from{opacity:0}to{opacity:1}}
+@keyframes vInU{from{opacity:0}to{opacity:1}}
+.vin-f{animation:vInF .24s ease-out}
+.vin-b{animation:vInB .24s ease-out}
+.vin-u{animation:vInU .24s ease-out}
 @keyframes mFade{from{opacity:0}to{opacity:1}}
 @keyframes mUp{from{transform:translate3d(0,100%,0)}to{transform:none}}
 @keyframes mDown{from{transform:none}to{transform:translate3d(0,100%,0)}}
@@ -1222,7 +1223,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261217205041";
+const BUILD="20261217215156";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
