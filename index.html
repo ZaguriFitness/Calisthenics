@@ -1222,7 +1222,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261217203911";
+const BUILD="20261217205041";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -2148,7 +2148,8 @@ function to3dPts(fr){
     // (eyes up at the bar, not at the sky); the legs stay a little forward
     if(e>0&&J.c2b){const dz={neck:-21,head:-26,shL:-14,shR:-14,pelv:-3,hpL:-3,hpR:-3,knL:3,knR:3,ftL:9,ftR:9,elL:2,elR:2};
       for(const n in dz) k[n]=[k[n][0],k[n][1],k[n][2]+dz[n]*e];}
-    else if(e>0){const dz={neck:-21+6*hb,head:-35+17*hb,shL:-14,shR:-14,pelv:-6,hpL:-6,hpR:-6,knL:0,knR:0,ftL:7,ftR:7,elL:2,elR:2};
+    else if(e>0){const dz={neck:-21+6*hb,head:-25+6*hb,   // (head nearly neutral: a head thrown back hides the neck behind the traps)
+      shL:-14,shR:-14,pelv:-6,hpL:-6,hpR:-6,knL:0,knR:0,ftL:7,ftR:7,elL:2,elR:2};
       // pulling higher than the chin (bar toward the lower chest / belly, the start of a muscle-up): the head comes
       // forward over the bar again (eyes forward, not at the sky), the chest stays against the bar and the hips stay
       // behind it, legs a little forward
@@ -2196,9 +2197,9 @@ function loadModel(){
   if(modelP) return modelP;
   const T=window.THREE, base="model/";
   const img=src=>new Promise((res,rej)=>{const t=new T.TextureLoader().load(base+src,res,undefined,rej);});
-  modelP=Promise.all([fetch(base+"anatomy.json?v=5").then(r=>{if(!r.ok)throw 0;return r.json();}),
+  modelP=Promise.all([fetch(base+"anatomy.json?v=6").then(r=>{if(!r.ok)throw 0;return r.json();}),
       fetch(base+"anatomy.bin?v=4").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}),
-      img("anatomy_color.jpg"),img("anatomy_normal.jpg"),img("anatomy_groups.png?v=7")])
+      img("anatomy_color.jpg"),img("anatomy_normal.jpg"),img("anatomy_groups.png?v=8")])
     .then(([meta,buf,col,nor,grp])=>{
       const n=meta.nv,o=meta.off,b=meta.bmin,s=meta.scale;
       const pq=new Uint16Array(buf,o[0],n*3),nq=new Int8Array(buf,o[1],n*3),uq=new Uint16Array(buf,o[2],n*2),
@@ -2225,6 +2226,8 @@ const MUSCLE_WORDS=[["רחב גבי","lats"],["תלת-ראשי","triceps"],["ד�
   ["אלכסוניים","obliques"],["בטן","abs"],["ישר בטני","abs"],["ליבה","abs"],["זוקפי גב","erectors"],["גב תחתון","erectors"],["מרובע מותני","obliques"],
   ["סראטוס","serratus"],["משרתת","serratus"],["אחיזה","forearms"],["אמה","forearms"],["אמות","forearms"],["פרקי כף יד","forearms"],["שורש כף היד","forearms"],
   ["מקרבים","adductors"],["קרסול","shins"]];
+let PULLX=null;
+const isPull=ex=>{if(!PULLX){PULLX=new Set();for(const c of DATA)for(const t of c.tracks)if(/^משיכה/.test(t.name))for(const l of t.ladders)for(const x of l.steps)PULLX.add(x.ex);}return PULLX.has(ex);};
 function muscleAct(step,groups){
   const a=new Float32Array(32);
   const add=(txt,v)=>String(txt||"").split(/[,;]/).forEach(part=>{
@@ -2233,6 +2236,10 @@ function muscleAct(step,groups){
       if(w==="כתף"||w==="כתפיים"){const j=groups.indexOf("delts_side");if(j>0)a[j]=Math.max(a[j],v);}
       break;}});
   if(step){add(step.sec,0.32);add(step.prim,1);}
+  // upper trapezius (neck to the shoulder top): works with the rest of it (handstand, support, carries), but in a
+  // pull the shoulder blades go down and together, so only the middle / lower part works and the upper one stays quiet
+  const it=groups.indexOf("traps"),iu=groups.indexOf("traps_up");
+  if(it>0&&iu>0) a[iu]=a[it]*(step&&isPull(step.ex)?0.25:1);
   return a;
 }
 function makeModel(M,act){
@@ -3082,13 +3089,13 @@ function intro(host,M){
   const fl=new T.Mesh(D(new T.PlaneGeometry(3000,3000)),D(new T.ShadowMaterial({opacity:0.62})));fl.rotation.x=-Math.PI/2;fl.position.y=fy;fl.receiveShadow=true;scene.add(fl);
   const rad=(a,b,soft)=>{const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d"),gr=g.createRadialGradient(128,128,0,128,128,128);
     gr.addColorStop(0,a);if(soft){gr.addColorStop(0.3,"rgba(255,255,255,.5)");gr.addColorStop(0.6,"rgba(255,255,255,.14)");}gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,256,256);return D(new T.CanvasTexture(c));};
-  const pool=new T.Mesh(D(new T.PlaneGeometry(760,760)),D(new T.MeshBasicMaterial({map:rad("rgba(255,255,255,1)","rgba(255,255,255,0)",1),color:new T.Color(0xffe6cc).multiplyScalar(0.2),transparent:true,depthWrite:false,blending:T.AdditiveBlending})));
+  const pool=new T.Mesh(D(new T.PlaneGeometry(760,760)),D(new T.MeshBasicMaterial({map:rad("rgba(255,255,255,1)","rgba(255,255,255,0)",1),color:0xfff1e2,opacity:0.16,transparent:true,depthWrite:false})));
   pool.rotation.x=-Math.PI/2;pool.position.set(0,fy+0.3,10);scene.add(pool);
   // chalk dust floating in the light
   const ND=260,dp=new Float32Array(ND*3),dseed=new Float32Array(ND);
   for(let i=0;i<ND;i++){dp[i*3]=(Math.random()-0.5)*300;dp[i*3+1]=fy+Math.random()*(by+180-fy);dp[i*3+2]=(Math.random()-0.5)*160;dseed[i]=Math.random()*6.28;}
   const dg=D(new T.BufferGeometry());dg.setAttribute("position",new T.BufferAttribute(dp,3));const d0=dp.slice();
-  const dust=new T.Points(dg,D(new T.PointsMaterial({size:1.6,map:rad("rgba(255,255,255,1)","rgba(255,255,255,0)"),transparent:true,opacity:0.55,depthWrite:false,blending:T.AdditiveBlending,color:0xffeedd})));scene.add(dust);
+  const dust=new T.Points(dg,D(new T.PointsMaterial({size:1.6,map:rad("rgba(255,255,255,1)","rgba(255,255,255,0)"),transparent:true,opacity:0.5,depthWrite:false,color:0xffeedd})));scene.add(dust);
   // light: soft fill, a key from above behind the viewer (shadows), a top light, rims from the front sides to draw the muscles' edges
   scene.add(new T.HemisphereLight(0xaab4c8,0x0c0a08,0.28));
   const spot=(col,i,x,y,z,ang,sh)=>{const s=new T.SpotLight(col,i,0,ang,0.85,1);s.position.set(x,y,z);s.target.position.set(0,(by+fy)/2+20,0);
@@ -3100,7 +3107,7 @@ function intro(host,M){
   rim(ac,1.5,-320,by+90,330);rim(0xc4d8ff,1.15,330,by+160,300);rim(0xffffff,0.25,0,by-60,-400);
   // working muscles light up as he pulls
   const gi=n=>M.meta.groups.indexOf(n),act=new Float32Array(32);
-  const MU=[["forearms",0.55,0.8,0,0.5],["traps",0.35,0.7,0,0.4],["rhomboids",0.45,0.9,0.02,0.45],["lats",0.25,1,0.08,0.7],["delts_rear",0,0.7,0.2,0.85],
+  const MU=[["forearms",0.55,0.8,0,0.5],["traps",0.35,0.75,0,0.4],["traps_up",0.08,0.15,0,0.4],["rhomboids",0.45,0.9,0.02,0.45],["lats",0.25,1,0.08,0.7],["delts_rear",0,0.7,0.2,0.85],
     ["biceps",0,0.95,0.25,0.9],["rotator",0,0.6,0.2,0.85],["abs",0,0.4,0.3,0.95],["erectors",0,0.25,0.3,1]];
   const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
   function setAct(p){for(const [n,a0,a1,s0,s1] of MU){const i=gi(n);if(i>0) act[i]=a0+(a1-a0)*sm(s0,s1,p);}Mo.setAct(act);}
@@ -3270,7 +3277,7 @@ function wheelSvg(el,sel,small,nodim){const n=FAM.length;let h='<circle class="w
 function thumbKey(ex,ring){let h=5381;for(const c of ex+(ring?"|r":""))h=((h*33)^c.codePointAt(0))>>>0;
   return (ex.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"ex")+"-"+h.toString(36)+(ring?"-r":"");}
 const TH=new Set(/*TH*/["90-degree-push-up-is994e", "active-hang-nudh0p", "advanced-tuck-back-lever-1isvn8x", "advanced-tuck-front-lever-1rkvwzf", "advanced-tuck-front-lever-row-1pbnmlt", "advanced-tuck-planche-1402owf", "archer-pull-up-no3irr", "archer-push-up-o9frrw", "archer-ring-pull-up-hs0xp7-r", "archer-ring-push-up-1tbj4sg-r", "archer-ring-row-bwyzh8-r", "archer-row-1ecfhhc", "archer-squat-1p5m9ns", "assisted-dragon-squat-1qzt94o", "assisted-hang-1rkufet", "assisted-nordic-curl-a59ihq", "assisted-one-arm-pull-up-19sreoh", "assisted-one-arm-push-up-19ousui", "assisted-pistol-squat-1fu1i0k", "australian-row-ihll1b", "australian-row-klpv4v", "australian-row-rs1ox9", "back-to-wall-handstand-1mpldm9", "bail-1csh23j", "band-assisted-90-degree-push-up-97ujno", "band-assisted-back-lever-1x0fifg", "band-assisted-bar-muscle-up-o3p6f", "band-assisted-dip-1qkxo36", "band-assisted-full-front-lever-rqtnx1", "band-assisted-full-planche-5t7kv5", "band-assisted-iron-cross-12sqabp-r", "band-assisted-one-arm-pull-up-1ctofdh", "band-assisted-pull-up-nvsbjb", "band-assisted-ring-dip-1p8mnf2-r", "band-assisted-ring-muscle-up-1d0rqvu-r", "band-assisted-straddle-front-lever-1b3ipiz", "band-assisted-straddle-planche-1mgi8b3", "bear-hold-106x05a", "bent-knee-elbow-lever-vb9jpn", "bird-dog-axfyyc", "bodyweight-squat-1dtpxqv", "box-pike-hold-1affukl", "box-squat-1bdpcky", "bulgarian-split-squat-1byhn7g", "chest-to-bar-pull-up-1ns3dqj", "chest-to-wall-handstand-zl8o3y", "curtsy-lunge-e5uxje", "dead-bug-1ifuj0x", "decline-push-up-a3zhr3", "deficit-handstand-push-up-114leks", "deficit-pike-push-up-1rwqs44", "diamond-push-up-1uzpvw7", "dragon-flag-4vpsbc", "dragon-flag-negative-pmgqkb", "dragon-squat-irdfbq", "dragon-squat-negative-julqt1", "elbow-lever-lean-5ynk9k", "elevated-dive-bomber-push-up-1czi9di", "elevated-pike-push-up-1n88z3e", "elevated-pike-shoulder-taps-3txtlg", "elevated-plank-to-pike-walk-1vajkha", "explosive-high-pull-up-1jcn9am", "false-grip-hang-36l77e-r", "false-grip-pull-up-g3lj7b-r", "feet-elevated-australian-row-mt2xjo", "feet-elevated-ring-push-up-1y6vwxq-r", "feet-elevated-ring-row-1hfbste-r", "forearm-plank-1jr95r1", "freestanding-handstand-1mfnu6q", "freestanding-handstand-push-up-dytnus", "freestanding-ring-handstand-xqnfla-r", "frog-stand-1lxrqr9", "front-lever-raise-cy3jkw", "front-lever-row-1ys5bie", "full-90-hold-1uagu2o", "full-back-lever-jyxmgl", "full-elbow-lever-1y1cq8d", "full-front-lever-jmxu4f", "full-planche-tnvp1n", "german-hang-1qlw3q1-r", "glute-bridge-tyaeyd", "handstand-kick-up-1dophd4", "handstand-shoulder-taps-1hoq68y", "handstand-to-90-negative-1yehwy3", "hanging-knee-raise-1jwfov9", "hanging-knee-raise-eegp64", "hanging-leg-raise-1s0mhtz", "hanging-windshield-wipers-dcc8xw", "high-false-grip-pull-up-o6nlq1-r", "high-incline-push-up-9udra2", "hip-hinge-1qnu7k1", "hollow-body-tuck-hold-bk0tvw", "hollow-hold-z6hjh1", "hollow-rocks-o687ng", "human-flag-1gx79na", "human-flag-progression-tuck-2fnivy", "incline-ring-push-up-1lcxrr9-r", "inverted-hang-m60qbc-r", "inverted-tuck-hang-2go629-r", "iron-cross-1ls0n3j-r", "iron-cross-negative-vjxqss-r", "knee-plank-h0bhug", "knee-push-up-1fi5aqj", "l-sit-3kiih6", "low-incline-push-up-1drq134", "low-ring-support-1weecj1-r", "low-ring-transition-1mqyqg2-r", "manna-progression-zy2gn1", "muscle-up-progression-negative-1bb02er", "negative-dip-10hl0t7", "negative-pull-up-ajzxqj", "negative-push-up-ajr7dc", "nordic-curl-1xoy40", "nordic-curl-negative-7tspf", "one-arm-negative-mbjma9", "one-arm-pull-up-4cgwsf", "one-arm-push-up-3v3xes", "one-arm-ring-row-1fuq6ec-r", "one-leg-front-lever-hbsgej", "one-leg-l-sit-ogcxl9", "pallof-press-adlmzg", "parallel-bar-dip-1pmekua", "parallel-bar-support-hold-889na7", "parallettes-handstand-cpa923", "partial-range-wall-hspu-1hz5t9o", "pike-float-4uhzwi", "pike-hold-8rfxwd", "pike-push-up-e934lg", "pike-push-up-hold-1fvqmff", "pistol-squat-42do4a", "planche-lean-18m4ztq", "plank-shoulder-taps-1msiln9", "press-to-handstand-progression-14u8077", "pseudo-planche-push-up-npoiye", "pull-up-1fx9hoo", "push-up-1fyil3n", "reverse-crunch-yxow90", "reverse-hyperextension-17fcp4o", "reverse-lunge-13wgj8w", "reverse-nordic-curl-w9ckfk", "ring-active-hang-126o7dh-r", "ring-body-saw-1ormaz0-r", "ring-dip-1or14mc-r", "ring-dip-negative-p8s8qv-r", "ring-handstand-14up1bj-r", "ring-hanging-knee-raise-bq0jgw-r", "ring-hanging-leg-raise-1n613i3-r", "ring-knee-tuck-15br305-r", "ring-l-sit-l7v4l2-r", "ring-muscle-up-negative-1faino3-r", "ring-pike-85gkry-r", "ring-plank-14swo17-r", "ring-pseudo-planche-push-up-1chbeiy-r", "ring-pull-up-14ni1tg-r", "ring-push-up-17jbpnz-r", "ring-rollout-122y7of-r", "ring-row-18fz01w-r", "ring-row-1sraqcu-r", "ring-row-45-v40diu-r", "ring-scapular-pull-up-10ky2zj-r", "ring-shoulder-stand-129wm2a-r", "ring-shoulder-stand-r906ob-r", "ring-support-hold-146bjqx-r", "ring-toes-to-rings-1qp2uku-r", "ring-tuck-l-sit-jrn933-r", "roman-chair-back-extension-181jlyx", "roman-chair-hip-extension-zkp8o3", "roman-chair-side-bend-13ww0e5", "rto-ring-dip-104wjot-r", "rto-support-hold-rp158i-r", "scapular-pull-up-b1z90j", "seated-leg-lift-compression-lift-14a8ipf", "shrimp-squat-hoasd6", "side-lunge-1jbrz3f", "side-plank-17brzjw", "side-plank-1j8z1t2", "side-plank-fsra8z", "single-leg-calf-raise-f9xapd", "single-leg-calf-raise-tqtt14", "single-leg-elbow-lever-36nxaf", "single-leg-glute-bridge-eos0rw", "single-leg-rdl-1oskdae", "sissy-squat-1fjar44", "skin-the-cat-174egvv-r", "skin-the-cat-4qfl4k-r", "skin-the-cat-hwcj9e", "split-squat-ituf3p", "standing-calf-raise-ynlvm5", "standing-ring-rollout-1mi6rhi-r", "straddle-90-hold-1hiiium", "straddle-back-lever-1eo19wb", "straddle-front-lever-1poymj5", "straddle-planche-1pv82zp", "straight-bar-dip-1h20k1b", "strict-bar-muscle-up-1n2l7au", "strict-ring-muscle-up-1ciy9iz-r", "superman-hold-1littq4", "support-hold-1axltl6", "supported-sissy-squat-z69pre", "supported-squat-15xjxs9", "toes-to-bar-bb3xaa", "tuck-90-hold-1r4tzzu", "tuck-back-lever-1ff32dr", "tuck-back-lever-raise-1ybytyb", "tuck-front-lever-1b64m85", "tuck-front-lever-drill-jcc7b0", "tuck-front-lever-raise-b3y0rt", "tuck-front-lever-row-1nd5xov", "tuck-l-sit-kovoub", "tuck-planche-1q02zw1", "typewriter-pull-up-e93hpb", "v-sit-3rw9e8", "v-sit-progression-2qfelh", "wall-handstand-lean-1k4go56", "wall-handstand-push-up-1u9qpsa", "wall-hspu-negative-14cp232", "wall-push-up-10wp6v9", "wall-toe-pulls-111uwn7", "wall-walk-10khoif", "weighted-dip-19oq7h5", "weighted-muscle-up-q7bojx", "weighted-pistol-squat-ot13cr", "weighted-ring-dip-1qzy8ud-r", "weighted-ring-muscle-up-1hv6ump-r", "wide-ring-support-11o4xqh-r", "wrist-prep-6esgge"]/*/TH*/);
-const thumb=s=>{const k=thumbKey(s.ex,!!s.ring);if(TH.has(k))return `<img class="thimg" src="media/th/${k}.webp?v=4" alt="" loading="lazy" decoding="async">`;
+const thumb=s=>{const k=thumbKey(s.ex,!!s.ring);if(TH.has(k))return `<img class="thimg" src="media/th/${k}.webp?v=5" alt="" loading="lazy" decoding="async">`;
   try{return ILLV.thumb(s.ex,false)||""}catch(e){return ""}};
 // personal progress: furthest step opened per ladder ("track/ladder" → index)
 // steps the user marked as passed, per ladder ("track/ladder" -> index of the furthest passed step). Only the
