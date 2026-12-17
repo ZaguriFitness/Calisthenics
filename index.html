@@ -1109,6 +1109,9 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 .intro .inhint{--tx:-50%}
 @keyframes inChev{0%{opacity:.15;transform:translateY(6px) rotate(45deg)}40%{opacity:1}100%{opacity:.15;transform:translateY(-6px) rotate(45deg)}}
 @media (prefers-reduced-motion:reduce){.intro,.intro .incv{transition:opacity .4s}.intro.out{transform:none;opacity:0}.intro .inchev i{animation:none;opacity:.8}}
+/* ================= pictures a little see-through: the background shows faintly through every picture ================= */
+.fcard,.fhero,.lthumb,.lthumb.ill,.sthumb,.gth,.cst .cimg{background:rgba(5,5,6,.16)!important}
+.fcard img,.fhero img,.thimg,.lthumb svg,.gth svg{opacity:.74}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1211,7 +1214,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261217185337";
+const BUILD="20261217190528";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
