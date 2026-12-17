@@ -1114,6 +1114,7 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 .fcard img,.fhero img,.thimg,.lthumb svg,.gth svg{opacity:.74}
 /* a circuit station keeps its place on the circle when pressed (only a small press-in) */
 #sbody .circ .cst:active{transform:translate(-50%,-50%) scale(.95)!important}
+#sbody .circ.cnoanim .cgrp{transition:none!important}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1216,7 +1217,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261217202133";
+const BUILD="20261217202627";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4227,12 +4228,15 @@ function cPaint(A,t){const box=$("circ");if(!box)return;const S=A.S,R=38;
   if(pr)pr.style.strokeDashoffset=String(Math.round(1000*(t?A.ph:0)));
   if(rd)rd.textContent=`סבב ${A.round} מתוך ${cCfg().N}`;
   const N=Math.max(1,Math.min(8,SG.n||4)),gs=cGroups(N),busy=new Set();
+  // a freshly drawn circle (any tap re-draws it): the badges appear in place; they slide only when they change station
+  const first=!box.dataset.painted;if(first){box.dataset.painted="1";box.classList.add("cnoanim");}
   gs.forEach(o=>{const at=(o.start+(t?A.pos:0))%S;busy.add(at);const el=box.querySelector(`.cgrp[data-g="${o.i}"]`);if(!el)return;
     const k=gs.filter(q=>(q.start+(t?A.pos:0))%S===at).indexOf(o),im=box.querySelector(`.cst[data-cs="${at}"] .cimg`);
     const b=box.getBoundingClientRect(),r=im&&im.getBoundingClientRect();
     if(r&&r.width&&b.width){   // on the picture's top-left corner, so it never hides a name or a face
       el.style.left=((r.left-b.left+r.width*.12)/b.width*100)+"%";el.style.top=((r.top-b.top+r.height*.1+k*24)/b.height*100)+"%";}
     else{const [x,y]=cPt(at,S,R-10+k*6);el.style.left=x+"%";el.style.top=y+"%";}});
+  if(first){void box.offsetWidth;requestAnimationFrame(()=>box.classList.remove("cnoanim"));}
   box.querySelectorAll(".cst").forEach(b=>b.classList.toggle("on",busy.has(+b.dataset.cs)));
   box.querySelectorAll(".carc").forEach(a=>a.classList.toggle("on",!!t&&!A.work));}
 function cRun(){clearInterval(cIv);cLast=null;cTick();if(SG.ct&&SG.ct.p==null)cIv=setInterval(cTick,200);}
