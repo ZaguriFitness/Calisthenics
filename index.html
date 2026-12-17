@@ -1011,7 +1011,7 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 6px rgba(0,0,0,.22),0 10px 20px -8px rgba(var(--acr),.75),0 1px 3px rgba(0,0,0,.4)!important}
 .thdone,.plplus{background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%)!important}
 /* a press pushes it in */
-:is(#v-lib,#v-plan,#v-ses,#v-tmr,.mcard,.apphead) button:not(.tab):not(.sw):active{transform:translateY(1px) scale(.985)}
+:is(#v-lib,#v-plan,#v-ses,#v-tmr,.mcard,.apphead) button:not(.tab):not(.sw):not(.cst):active{transform:translateY(1px) scale(.985)}
 /* the frames themselves stand out more */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --p3s:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.03),inset 0 -18px 26px -18px rgba(0,0,0,.85),0 18px 34px -18px rgba(0,0,0,1),0 3px 8px rgba(0,0,0,.55)}}
@@ -1112,6 +1112,8 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 /* ================= pictures a little see-through: the background shows faintly through every picture ================= */
 .fcard,.fhero,.lthumb,.lthumb.ill,.sthumb,.gth,.cst .cimg{background:rgba(5,5,6,.16)!important}
 .fcard img,.fhero img,.thimg,.lthumb svg,.gth svg{opacity:.74}
+/* a circuit station keeps its place on the circle when pressed (only a small press-in) */
+#sbody .circ .cst:active{transform:translate(-50%,-50%) scale(.95)!important}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1214,7 +1216,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261217190528";
+const BUILD="20261217202133";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
