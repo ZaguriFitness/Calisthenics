@@ -1115,6 +1115,9 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 /* a circuit station keeps its place on the circle when pressed (only a small press-in) */
 #sbody .circ .cst:active{transform:translate(-50%,-50%) scale(.95)!important}
 #sbody .circ.cnoanim .cgrp{transition:none!important}
+/* every station picture the same size: a long name may run wider than the picture, never the other way round */
+#sbody .circ .cst{grid-template-columns:minmax(0,1fr)}
+#sbody .circ .cst b{justify-self:center;width:max-content}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1217,7 +1220,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261217203036";
+const BUILD="20261217203555";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4221,6 +4224,18 @@ function cTick(){const t=SG.ct;if(!t){clearInterval(cIv);cPaint(cAt(0),null);ret
     if(A.k!==cLast.k||A.work!==cLast.work){if(A.work)cWorkSnd();else cRestSnd();}
     else{const s=Math.ceil(A.left);if(s<=3&&s>=1&&s!==Math.ceil(cLast.left))tone(A.work?660:880,.12,.45);}}
   cLast=A;cPaint(A,t);}
+// each arrow runs on the circle from just outside one station's picture ring to just before the next one's
+// (measured on the drawn pictures, so it never reaches into a picture whatever the number of stations)
+function cArcs(box,S,R){const b=box.getBoundingClientRect();if(!b.width) return;const k=100/b.width;
+  const rings=[...Array(S)].map((_,i)=>{const im=box.querySelector(`.cst[data-cs="${i}"] .cimg`);if(!im) return null;const r=im.getBoundingClientRect();
+    return {x:(r.left-b.left+r.width/2)*k,y:(r.top-b.top+r.height/2)*k,r:r.width/2*k};});
+  const P=a=>[50+R*Math.cos(a*Math.PI/180),50+R*Math.sin(a*Math.PI/180)];
+  // first angle (going dir from a0) where the track leaves the ring c by m
+  const out=(c,a0,dir,m)=>{if(!c) return a0;for(let a=a0;Math.abs(a-a0)<180;a+=dir*0.25){const [x,y]=P(a);if(Math.hypot(x-c.x,y-c.y)>=c.r+m) return a;}return a0;};
+  box.querySelectorAll(".carc").forEach(path=>{const i=+path.dataset.a,j=(i+1)%S,ai=-90+360*i/S,aj=ai+360/S;
+    const a1=out(rings[i],ai,1,1.6),a2=out(rings[j],aj,-1,4.2);
+    if(a2-a1<4){path.style.display="none";return;}path.style.display="";
+    const [x1,y1]=P(a1),[x2,y2]=P(a2);path.setAttribute("d",`M${x1.toFixed(2)} ${y1.toFixed(2)} A${R} ${R} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`);});}
 function cPaint(A,t){const box=$("circ");if(!box)return;const S=A.S,R=38;
   const dig=$("cdig"),ph=$("cph"),pr=$("cpr"),rd=$("crd");
   if(dig)dig.textContent=cMMSS(A.left);
@@ -4230,6 +4245,7 @@ function cPaint(A,t){const box=$("circ");if(!box)return;const S=A.S,R=38;
   const N=Math.max(1,Math.min(8,SG.n||4)),gs=cGroups(N),busy=new Set();
   // a freshly drawn circle (any tap re-draws it): the badges appear in place; they slide only when they change station
   const first=!box.dataset.painted;if(first){box.dataset.painted="1";box.classList.add("cnoanim");}
+  if(first) cArcs(box,S,R);
   gs.forEach(o=>{const at=(o.start+(t?A.pos:0))%S;busy.add(at);const el=box.querySelector(`.cgrp[data-g="${o.i}"]`);if(!el)return;
     const k=gs.filter(q=>(q.start+(t?A.pos:0))%S===at).indexOf(o),im=box.querySelector(`.cst[data-cs="${at}"] .cimg`);
     const b=box.getBoundingClientRect(),r=im&&im.getBoundingClientRect();
