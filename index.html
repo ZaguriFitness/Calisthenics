@@ -1121,6 +1121,14 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 #sbody .circ .cst b{justify-self:center;width:max-content}
 .cpkh{margin:14px 2px 8px;font-weight:800;font-size:.9rem;color:var(--ac)}
 .cpkh:first-of-type{margin-top:4px}
+/* dragging a station to swap it with another */
+#sbody .circ .cst{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#sbody .circ .cst img{-webkit-user-drag:none;pointer-events:none}
+#sbody .circ .cst.cdrag{transform:translate(-50%,-50%) translate(var(--dx,0),var(--dy,0)) scale(1.1)!important;z-index:30;transition:none!important}
+#sbody .circ .cst.cdrag .cimg{box-shadow:0 0 0 2px var(--ac),0 18px 30px -10px rgba(0,0,0,.95),0 0 22px rgba(var(--acr),.6)!important}
+#sbody .circ.cdragging .cst:not(.cdrag){transition:transform .2s ease!important}
+#sbody .circ .cst.ctgt{transform:translate(-50%,-50%) scale(1.06)!important}
+#sbody .circ .cst.ctgt .cimg{box-shadow:0 0 0 2px #fff,0 0 18px rgba(255,255,255,.45)!important}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1223,7 +1231,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261217215156";
+const BUILD="20261217233604";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4295,7 +4303,28 @@ function cPick(i){const cur=LAD(gK(cSt()[i])),S=cN();
     ${(CCAT[cPre()]||CCAT.pp).map(([gn,list])=>`<p class="cpkh">${gn}</p><div class="cpk">${list.map(([t,l])=>LAD(K(t,l))).filter(Boolean).map(L=>`<button class="cpo${cur&&cur.key===L.key?" on":""}" data-cpick="${i}" data-v="${esc(L.t+"|"+L.l)}"><span class="cimg">${thumb(cRepStep(L))}</span><b>${esc(cName(L))}</b></button>`).join("")}</div>`).join("")}
     ${S>2?`<button class="cdel" data-cdel="${i}">הוצאת התחנה מהמעגל</button>`:""}`;
   $("mbody").innerHTML=h;modalIn();document.body.classList.add("noscroll");}
-$("sbody").addEventListener("click",e=>{const b=e.target.closest("[data-cc],[data-cs]");if(!b)return;e.stopPropagation();e.preventDefault();
+// hold a station to pick it up, drag it onto another one and let go: the two swap places (a short tap still opens the list)
+let cDragS=null,cNoClick=false;
+$("sbody").addEventListener("pointerdown",e=>{const st=e.target.closest(".circ .cst");if(!st||e.button>0)return;
+  const d={el:st,i:+st.dataset.cs,x:e.clientX,y:e.clientY,on:false,tgt:null,id:e.pointerId};cDragS=d;
+  d.t=setTimeout(()=>{if(cDragS!==d)return;d.on=true;st.classList.add("cdrag");st.closest(".circ").classList.add("cdragging");
+    try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}try{st.setPointerCapture(d.id)}catch(_){}},380);});
+$("sbody").addEventListener("pointermove",e=>{const d=cDragS;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.on){if(Math.hypot(dx,dy)>9){clearTimeout(d.t);cDragS=null;}return;}
+  d.el.style.setProperty("--dx",dx+"px");d.el.style.setProperty("--dy",dy+"px");
+  let best=null,bd=1e9;d.el.closest(".circ").querySelectorAll(".cst").forEach(o=>{if(o===d.el)return;const r=o.querySelector(".cimg").getBoundingClientRect(),
+    dist=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(dist<Math.max(44,r.width*0.75)&&dist<bd){bd=dist;best=o;}});
+  if(best!==d.tgt){if(d.tgt)d.tgt.classList.remove("ctgt");d.tgt=best;if(best){best.classList.add("ctgt");try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}}}});
+const cDragEnd=()=>{const d=cDragS;cDragS=null;if(!d)return;clearTimeout(d.t);if(!d.on)return;cNoClick=true;setTimeout(()=>cNoClick=false,400);
+  const c=d.el.closest(".circ");if(c)c.classList.remove("cdragging");
+  if(d.tgt){const j=+d.tgt.dataset.cs,before=gSnap(),cu=gCust(),refs=cSt();cu[cSlot(d.i)]=refs[j];cu[cSlot(j)]=refs[d.i];
+    gCommit(before);sgSave();const y=window.scrollY;renderSes();window.scrollTo(0,y);}
+  else{d.el.classList.remove("cdrag");d.el.style.removeProperty("--dx");d.el.style.removeProperty("--dy");}};
+$("sbody").addEventListener("pointerup",cDragEnd);$("sbody").addEventListener("pointercancel",cDragEnd);
+// while a station is held the page must not scroll under the finger
+$("sbody").addEventListener("touchmove",e=>{if(cDragS&&cDragS.on)e.preventDefault();},{passive:false});
+$("sbody").addEventListener("contextmenu",e=>{if(e.target.closest(".circ .cst"))e.preventDefault();});
+$("sbody").addEventListener("click",e=>{const b=e.target.closest("[data-cc],[data-cs]");if(!b)return;if(cNoClick&&b.dataset.cs!=null){e.stopPropagation();e.preventDefault();return;}e.stopPropagation();e.preventDefault();
   if(b.dataset.cc)cCmd(b.dataset.cc);else cPick(+b.dataset.cs);},true);
 setTimeout(()=>{if(SG.ct&&SG.ct.p==null)cRun();},0);
 $("mbody").addEventListener("click",e=>{const b=e.target.closest("[data-cpick],[data-cdel]");if(!b)return;const before=gSnap(),cu=gCust();
