@@ -1118,6 +1118,8 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 /* every station picture the same size: a long name may run wider than the picture, never the other way round */
 #sbody .circ .cst{grid-template-columns:minmax(0,1fr)}
 #sbody .circ .cst b{justify-self:center;width:max-content}
+.cpkh{margin:14px 2px 8px;font-weight:800;font-size:.9rem;color:var(--ac)}
+.cpkh:first-of-type{margin-top:4px}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1220,7 +1222,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261217203555";
+const BUILD="20261217203911";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3174,7 +3176,7 @@ var LN={"מתח":["מתח","Pull-Up"],"Muscle-Up":["מאסל-אפ","Muscle-Up"],
   "סקוואטים ותרגילים על רגל אחת":["סקוואטים ורגל אחת","Squat & Single-Leg"],"Dragon Squat":["דרגון סקוואט","Dragon Squat"],
   "שרשרת אחורית":["שרשרת אחורית","Posterior Chain"],"תאומים":["תאומים","Calves"],
   "Hollow / אנטי-אקסטנזיה":["הולו ופלאנק","Hollow & Plank"],"תלייה":["בטן בתלייה","Hanging Core"],
-  "L-Sit / V-Sit":["אל-סיט ווי-סיט","L-Sit & V-Sit"],"גב תחתון":["גב תחתון","Lower Back"],"צד":["צד","Side Core"],
+  "L-Sit / V-Sit":["אל-סיט ווי-סיט","L-Sit & V-Sit"],"גב תחתון":["גב תחתון","Lower Back"],"צד":["צד","Side Core"],"מכרעים":["מכרעים","Lunges"],"מקבילים":["מקבילים","Parallel Bars"],
   "אנטי-רוטציה":["אנטי-רוטציה","Anti-Rotation"],"Front Lever":["פרונט ליבר","Front Lever"],"Back Lever":["בק ליבר","Back Lever"],
   "Elbow Lever":["אלבו ליבר","Elbow Lever"],"Planche":["פלאנש","Planche"],"90 Degree Push-Up":["שכיבת סמיכה 90°","90 Degree Push-Up"],"Human Flag":["דגל אדם","Human Flag"],"Iron Cross":["צלב","Iron Cross"]};
 function lnHe(n){return (LN[n]||[n])[0]}
@@ -3243,7 +3245,7 @@ const famOf=(ti,li)=>{const t=TR()[ti].name,l=TR()[ti].ladders[li]?TR()[ti].ladd
   const f=FAM.findIndex(F=>F.L.some(([a,b])=>a===t&&(b===l||b==="*")));return f<0?0:f;};
 const SKILLNAME={"עמידת ידיים":["עמידת ידיים","Handstand"]};
 // the picture on a whole-track card: the skill itself (not whatever step sits in the middle, e.g. a bail that ends standing)
-const CARDEX={"עמידת ידיים":"Freestanding Handstand","דיפס":"Parallel Bar Dip","Muscle-Up":"Strict Bar Muscle-Up","L-Sit / V-Sit":"L-Sit","סקוואטים ותרגילים על רגל אחת":"Pistol Squat"};
+const CARDEX={"עמידת ידיים":"Freestanding Handstand","דיפס":"Ring Dip","Muscle-Up":"Strict Bar Muscle-Up","L-Sit / V-Sit":"L-Sit","סקוואטים ותרגילים על רגל אחת":"Pistol Squat"};
 let lv=(()=>{try{return JSON.parse(localStorage.getItem("cal-libview")||"null")||{v:"home",f:0}}catch(e){return {v:"home",f:0}}})();
 const saveLv=()=>{try{localStorage.setItem("cal-libview",JSON.stringify(lv))}catch(e){}};
 // the ladder (or chapters) on screen
@@ -3541,7 +3543,7 @@ function renderFilt(){const nm=(L,k)=>(L.find(x=>x[0]===k)||[k,k])[1],ch=[];
   FS.eq.forEach(x=>ch.push(["eq:"+x,nm(FEQ,x)]));FS.mu.forEach(x=>ch.push(["mu:"+x,nm(FMU,x)]));FS.kind.forEach(x=>ch.push(["kind:"+x,nm(FKIND,x)]));
   if((FS.q||"").trim())ch.push(["q",`"${FS.q.trim()}"`]);
   $("fchips").innerHTML=ch.map(([k,t])=>`<button class="fchip" data-k="${esc(k)}">${esc(t)} <i>✕</i></button>`).join("")+`<button class="fchip edit" data-k="edit">✎ שינוי</button>`;
-  const out=[];for(const L of LADS)L.steps.forEach((s,i)=>{if(fMatch(s))out.push({L,s,i});});
+  const out=[];for(const L of LADS)if(!L.virt)L.steps.forEach((s,i)=>{if(fMatch(s))out.push({L,s,i});});
   out.sort((a,b)=>a.s.lvl-b.s.lvl);
   $("fcount").textContent=out.length?`${out.length} תרגילים`:"אין תרגילים שמתאימים לסינון. אפשר להסיר מסנן.";
   const P=prog();
@@ -3551,7 +3553,7 @@ function fSheet(){let d=JSON.parse(JSON.stringify(FS));let m=$("fmod");
   if(!m){m=document.createElement("div");m.id="fmod";m.className="modal plmod";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");document.body.appendChild(m);}
   const close=()=>{m.hidden=true;m.innerHTML="";document.body.style.overflow="";};
   const chips=(L,key)=>L.map(([k,t])=>`<button class="fopt${d[key].includes(k)?" on":""}" data-g="${key}" data-v="${k}">${esc(t)}</button>`).join("");
-  const count=()=>{const keep=FS;FS=d;let n=0;for(const L of LADS)for(const s of L.steps)if(fMatch(s))n++;FS=keep;return n;};
+  const count=()=>{const keep=FS;FS=d;let n=0;for(const L of LADS)if(!L.virt)for(const s of L.steps)if(fMatch(s))n++;FS=keep;return n;};
   const draw=()=>{m.innerHTML=`<div class="mcard plmcard fsheet">
     <div class="pmh"><button class="pmx" aria-label="סגירה">✕</button><b>סינון תרגילים</b><button class="fclear">ניקוי</button></div>
     <label class="fname">שם התרגיל<input id="fq" type="search" value="${esc(d.q||"")}" placeholder="למשל Lever או מתח" autocomplete="off"></label>
@@ -3586,6 +3588,9 @@ const K=(t,l)=>(LADS.find(x=>x.ci===0&&x.t===t&&x.l===l)||{}).key;
 // a parallel-bars station for the group class: the dips path as done on the bars (support, negatives, dips, weighted)
 {const D=LAD(K("דחיפה אנכית","דיפס"));if(D){const PB=["Support Hold — רגליים על הקרקע","Parallel Bar Support Hold","Negative Dip","Band-Assisted Dip","Parallel Bar Dip","Weighted Dip"];
   LADS.splice(LADS.indexOf(D)+1,0,{key:D.key.replace(/דיפס$/,"מקבילים"),ci:0,ti:D.ti,li:-2,t:D.t,l:"מקבילים",virt:D.key,steps:D.steps.filter(s=>PB.includes(s.ex))})}}
+// a lunges station for the group class: the split-stance steps of the squat path (levels follow the squat level)
+{const Q=LAD(K("רגליים","סקוואטים ותרגילים על רגל אחת"));if(Q){const LU=["Split Squat","Reverse Lunge","Side Lunge","Bulgarian Split Squat"];
+  LADS.splice(LADS.indexOf(Q)+1,0,{key:Q.key.replace(/[^›]+$/," מכרעים"),ci:0,ti:Q.ti,li:-3,t:Q.t,l:"מכרעים",virt:Q.key,steps:Q.steps.filter(s=>LU.includes(s.ex))})}}
 const KP=K("משיכה אנכית","מתח"), KR=K("משיכה אופקית","חתירה"), KPU=K("דחיפה אופקית","שכיבות סמיכה"), KD=K("דחיפה אנכית","דיפס"),
   KO=K("דחיפה אנכית","דחיפה מעל הראש"), KSQ=K("רגליים","סקוואטים ותרגילים על רגל אחת"), KH=K("רגליים","שרשרת אחורית"),
   KCA=K("רגליים","תאומים"), KHO=K("ליבה","Hollow / אנטי-אקסטנזיה"), KHA=K("ליבה","תלייה"), KAR=K("ליבה","אנטי-רוטציה"),
@@ -3686,7 +3691,7 @@ $("q").oninput=()=>{
   const q=$("q").value.trim().toLowerCase();
   if(q.length<2){$("qres").innerHTML="";$("qres").hidden=true;return;}
   const out=[];
-  for(const L of LADS) L.steps.forEach((s,i)=>{if(out.length<25&&[s.ex,s.en,s.he].some(x=>x&&x.toLowerCase().includes(q))) out.push({L,s,i});});
+  for(const L of LADS) if(!L.virt) L.steps.forEach((s,i)=>{if(out.length<25&&[s.ex,s.en,s.he].some(x=>x&&x.toLowerCase().includes(q))) out.push({L,s,i});});
   $("qres").hidden=false;
   $("qres").innerHTML=out.length?out.map(o=>`<li><button data-k="${esc(o.L.key)}" data-x="${o.i}"><b>${o.s.he?`<bdi class="he">${esc(o.s.he)}</bdi><span class="sep"> | </span>`:""}<bdi>${esc(exName(o.s))}</bdi>${o.s.ring?RTAG:""}</b><small>${esc(lnHe(o.L.l))} · שלב ${o.i+1}${o.L.ci===1?" · טבעות":""}</small></button></li>`).join("")
     :`<li class="none">לא נמצא תרגיל בשם הזה</li>`;
@@ -4170,15 +4175,25 @@ const GNAMES=["א׳","ב׳","ג׳","ד׳"];
 const CDEF={pp:[["משיכה אנכית","מתח"],["דחיפה אנכית","מקבילים"],["דחיפה אופקית","שכיבות סמיכה"],["ליבה","L-Sit / V-Sit"]],
   lc:[["רגליים","סקוואטים ותרגילים על רגל אחת"],["ליבה","Hollow / אנטי-אקסטנזיה"],["רגליים","שרשרת אחורית"],["ליבה","צד"]],
   fb:[["משיכה אנכית","מתח"],["רגליים","סקוואטים ותרגילים על רגל אחת"],["דחיפה אופקית","שכיבות סמיכה"],["משיכה אופקית","חתירה"]]};
-const CEXTRA=[["משיכה אופקית","חתירה"],["דחיפה אנכית","דחיפה מעל הראש"],["ליבה","תלייה"],["רגליים","שרשרת אחורית"],["דחיפה אנכית","דיפס"],["ליבה","צד"]];
+// the stations a strength circuit can hold, by category (skills such as handstands, levers and planche are not stations)
+const CPULL=[["משיכה אנכית","מתח"],["משיכה אופקית","חתירה"],["משיכה אנכית","מתח יד אחת"]],
+  CPUSH=[["דחיפה אופקית","שכיבות סמיכה"],["דחיפה אנכית","מקבילים"],["דחיפה אנכית","דיפס"],["דחיפה אנכית","דחיפה מעל הראש"]],
+  CLEGS=[["רגליים","סקוואטים ותרגילים על רגל אחת"],["רגליים","מכרעים"],["רגליים","שרשרת אחורית"],["רגליים","תאומים"],["רגליים","Dragon Squat"]],
+  CCORE=[["ליבה","Hollow / אנטי-אקסטנזיה"],["ליבה","תלייה"],["ליבה","L-Sit / V-Sit"],["ליבה","צד"],["ליבה","גב תחתון"],["ליבה","אנטי-רוטציה"]];
+const CCAT={pp:[["משיכה",CPULL],["דחיפה",CPUSH]],lc:[["רגליים",CLEGS],["ליבה",CCORE]],fb:[["משיכה",CPULL],["דחיפה",CPUSH],["רגליים",CLEGS],["ליבה",CCORE]]};
+// a station added beyond the first four: the next one of the category not on the circle yet
+const CEXTRA={pp:[["משיכה אופקית","חתירה"],["דחיפה אנכית","דחיפה מעל הראש"],["דחיפה אנכית","דיפס"],["משיכה אנכית","מתח יד אחת"]],
+  lc:[["ליבה","תלייה"],["ליבה","L-Sit / V-Sit"],["רגליים","מכרעים"],["ליבה","גב תחתון"],["רגליים","תאומים"],["ליבה","אנטי-רוטציה"]],
+  fb:[["דחיפה אנכית","מקבילים"],["ליבה","Hollow / אנטי-אקסטנזיה"],["דחיפה אנכית","דחיפה מעל הראש"],["ליבה","תלייה"],["רגליים","שרשרת אחורית"],["ליבה","L-Sit / V-Sit"]]};
 // the picture on a station: the exercise the station is known by
 const CEX={"מתח":"Pull-Up","מקבילים":"Parallel Bar Dip","שכיבות סמיכה":"Push-Up","L-Sit / V-Sit":"Seated Leg Lift — Compression Lift","חתירה":"Australian Row — מנח זקוף",
-  "דיפס":"Parallel Bar Dip","דחיפה מעל הראש":"Pike Push-Up","סקוואטים ותרגילים על רגל אחת":"Bodyweight Squat","Hollow / אנטי-אקסטנזיה":"Hollow Body Hold","שרשרת אחורית":"Glute Bridge","צד":"Side Plank","תלייה":"Hanging Knee Raise"};
+  "דיפס":"Parallel Bar Dip","דחיפה מעל הראש":"Pike Push-Up","סקוואטים ותרגילים על רגל אחת":"Bodyweight Squat","Hollow / אנטי-אקסטנזיה":"Hollow Body Hold","שרשרת אחורית":"Glute Bridge","צד":"Side Plank","תלייה":"Hanging Knee Raise","מכרעים":"Reverse Lunge","מתח יד אחת":"Archer Pull-Up","תאומים":"Standing Calf Raise","Dragon Squat":"Curtsy Lunge","גב תחתון":"Superman Hold — החזקת סופרמן","אנטי-רוטציה":"Plank Shoulder Taps"};
+const cName=L=>({"צד":"פלאנק צד"})[L.l]||lnHe(L.l);   // a station name that reads on its own
 const CGC=["var(--ac)","#4FC3F7","#B388FF","#FFD54F","#69F0AE","#FF80AB","#FFAB40","#E0E0E0"],CGN=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ז׳","ח׳"];
 const cPre=()=>(GSTR.find(x=>x[0]===SG.str)||GSTR[0])[0];
 const cN=()=>{SG.cn=SG.cn||{};return Math.max(2,Math.min(8,SG.cn[cPre()]||4));};
 const cSlot=i=>"k:"+cPre()+":"+i;
-const cDef=i=>(CDEF[cPre()]||CDEF.pp)[i]||CEXTRA[(i-4+CEXTRA.length*4)%CEXTRA.length];
+const cDef=i=>{const X=CEXTRA[cPre()]||CEXTRA.pp;return (CDEF[cPre()]||CDEF.pp)[i]||X[(i-4)%X.length];};
 const cSt=()=>Array.from({length:cN()},(_,i)=>gRef(cSlot(i),cDef(i)));
 const cCfg=()=>({W:Math.max(5,SG.cw||40),R:Math.max(0,SG.cr==null?20:SG.cr),N:Math.max(1,SG.cR||4)});
 const cTotal=()=>{const c=cCfg(),S=cN();return S*c.N*(c.W+c.R)-c.R;};
@@ -4197,7 +4212,7 @@ function circHtml(N){const S=cN(),st=cSt(),c=cCfg(),R=38,gap=Math.min(17,360/S*0
   let arcs="";for(let i=0;i<S;i++){const a1=-90+360*i/S+gap,a2=-90+360*(i+1)/S-gap,P=a=>[50+R*Math.cos(a*Math.PI/180),50+R*Math.sin(a*Math.PI/180)];
     const [x1,y1]=P(a1),[x2,y2]=P(a2);arcs+=`<path class="carc" data-a="${i}" d="M${x1.toFixed(2)} ${y1.toFixed(2)} A${R} ${R} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" marker-end="url(#carh)"/>`;}
   const stns=st.map((x,i)=>{const L=LAD(gK(x));if(!L)return "";const [px,py]=cPt(i,S,R),sp=cRepStep(L);
-    return `<button class="cst" data-cs="${i}" style="left:${px}%;top:${py}%;--sz:${sz}%"><span class="cimg">${thumb(sp)}</span><i class="cnum">${i+1}</i><b>${esc(lnHe(L.l))}</b></button>`;}).join("");
+    return `<button class="cst" data-cs="${i}" style="left:${px}%;top:${py}%;--sz:${sz}%"><span class="cimg">${thumb(sp)}</span><i class="cnum">${i+1}</i><b>${esc(cName(L))}</b></button>`;}).join("");
   const grs=cGroups(N).map(o=>`<span class="cgrp" data-g="${o.i}" style="--gc:${CGC[o.i%8]}">${CGN[o.i]}<small>${o.g}</small></span>`).join("");
   const run=SG.ct&&SG.ct.p==null,paused=SG.ct&&SG.ct.p!=null;
   return `<div class="circ" id="circ"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="carh" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ac)"/></marker></defs>
@@ -4269,7 +4284,7 @@ function cCmd(k){const c=cCfg();SG.cn=SG.cn||{};
 // tapping a station: pick another exercise (or take the station out)
 function cPick(i){const cur=LAD(gK(cSt()[i])),S=cN();
   const h=`<p class="mcap">תחנה ${i+1}</p><h3 class="mtitle">בחירת תרגיל לתחנה</h3>
-    <div class="cpk">${LADS.filter(x=>x.ci===0).map(L=>`<button class="cpo${cur&&cur.key===L.key?" on":""}" data-cpick="${i}" data-v="${esc(L.t+"|"+L.l)}"><span class="cimg">${thumb(cRepStep(L))}</span><b>${esc(lnHe(L.l))}</b></button>`).join("")}</div>
+    ${(CCAT[cPre()]||CCAT.pp).map(([gn,list])=>`<p class="cpkh">${gn}</p><div class="cpk">${list.map(([t,l])=>LAD(K(t,l))).filter(Boolean).map(L=>`<button class="cpo${cur&&cur.key===L.key?" on":""}" data-cpick="${i}" data-v="${esc(L.t+"|"+L.l)}"><span class="cimg">${thumb(cRepStep(L))}</span><b>${esc(cName(L))}</b></button>`).join("")}</div>`).join("")}
     ${S>2?`<button class="cdel" data-cdel="${i}">הוצאת התחנה מהמעגל</button>`:""}`;
   $("mbody").innerHTML=h;modalIn();document.body.classList.add("noscroll");}
 $("sbody").addEventListener("click",e=>{const b=e.target.closest("[data-cc],[data-cs]");if(!b)return;e.stopPropagation();e.preventDefault();
