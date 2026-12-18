@@ -1129,6 +1129,7 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 #sbody .circ.cdragging .cst:not(.cdrag){transition:transform .2s ease!important}
 #sbody .circ .cst.ctgt{transform:translate(-50%,-50%) scale(1.06)!important}
 #sbody .circ .cst.ctgt .cimg{box-shadow:0 0 0 2px #fff,0 0 18px rgba(255,255,255,.45)!important}
+#sbody .circ.cnoanim .cst .cimg{transition:none!important}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1231,7 +1232,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261217233604";
+const BUILD="20261218100102";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4228,7 +4229,7 @@ function circHtml(N){const S=cN(),st=cSt(),c=cCfg(),R=38,gap=Math.min(17,360/S*0
   let arcs="";for(let i=0;i<S;i++){const a1=-90+360*i/S+gap,a2=-90+360*(i+1)/S-gap,P=a=>[50+R*Math.cos(a*Math.PI/180),50+R*Math.sin(a*Math.PI/180)];
     const [x1,y1]=P(a1),[x2,y2]=P(a2);arcs+=`<path class="carc" data-a="${i}" d="M${x1.toFixed(2)} ${y1.toFixed(2)} A${R} ${R} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" marker-end="url(#carh)"/>`;}
   const stns=st.map((x,i)=>{const L=LAD(gK(x));if(!L)return "";const [px,py]=cPt(i,S,R),sp=cRepStep(L);
-    return `<button class="cst" data-cs="${i}" style="left:${px}%;top:${py}%;--sz:${sz}%"><span class="cimg">${thumb(sp)}</span><i class="cnum">${i+1}</i><b>${esc(cName(L))}</b></button>`;}).join("");
+    return `<button class="cst" data-cs="${i}" style="left:${px}%;top:${py}%;--sz:${sz}%"><span class="cimg">${thumb(sp).replace(' loading="lazy" decoding="async"',' decoding="sync"')}</span><i class="cnum">${i+1}</i><b>${esc(cName(L))}</b></button>`;}).join("");
   const grs=cGroups(N).map(o=>`<span class="cgrp" data-g="${o.i}" style="--gc:${CGC[o.i%8]}">${CGN[o.i]}<small>${o.g}</small></span>`).join("");
   const run=SG.ct&&SG.ct.p==null,paused=SG.ct&&SG.ct.p!=null;
   return `<div class="circ" id="circ"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="carh" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ac)"/></marker></defs>
@@ -4283,9 +4284,10 @@ function cPaint(A,t){const box=$("circ");if(!box)return;const S=A.S,R=38;
     if(r&&r.width&&b.width){   // on the picture's top-left corner, so it never hides a name or a face
       el.style.left=((r.left-b.left+r.width*.12)/b.width*100)+"%";el.style.top=((r.top-b.top+r.height*.1+k*24)/b.height*100)+"%";}
     else{const [x,y]=cPt(at,S,R-10+k*6);el.style.left=x+"%";el.style.top=y+"%";}});
-  if(first){void box.offsetWidth;requestAnimationFrame(()=>box.classList.remove("cnoanim"));}
   box.querySelectorAll(".cst").forEach(b=>b.classList.toggle("on",busy.has(+b.dataset.cs)));
-  box.querySelectorAll(".carc").forEach(a=>a.classList.toggle("on",!!t&&!A.work));}
+  box.querySelectorAll(".carc").forEach(a=>a.classList.toggle("on",!!t&&!A.work));
+  // (everything placed; let the drawn state settle before transitions come back, so nothing fades or flies in)
+  if(first){void box.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.remove("cnoanim")));}}
 function cRun(){clearInterval(cIv);cLast=null;cTick();if(SG.ct&&SG.ct.p==null)cIv=setInterval(cTick,200);}
 function cCmd(k){const c=cCfg();SG.cn=SG.cn||{};
   if(k==="go"){SND.prime();tone(1,.01,.001);if(!SG.ct)SG.ct={t0:Date.now()};else if(SG.ct.p!=null){SG.ct.t0=Date.now()-SG.ct.p*1000;SG.ct.p=null;}wakeOn();if(cEl()<0.3)cWorkSnd();}
