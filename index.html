@@ -1266,7 +1266,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261218100600";
+const BUILD="20261218100645";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4274,8 +4274,8 @@ function circHtml(N){const S=cN(),st=cSt(),c=cCfg(),R=38,gap=Math.min(17,360/S*0
       <span class="crd" id="crd">סבב 1 מתוך ${c.N}</span></div></div>
     <div class="cbtns">${run?`<button class="cbt cpause" data-cc="pause">⏸ השהה</button>`:`<button class="cbt cgo" data-cc="go">▶ ${paused?"המשך":"התחל"}</button>`}${SG.ct?`<button class="cbt" data-cc="stop">⏹ איפוס</button>`:""}</div>
     <div class="ccfg">
-      <div><span>סבבים</span><button data-cc="n-">−</button><b>${c.N}</b><button data-cc="n+">+</button></div>
-      <div><span>תחנות</span><button data-cc="s-"${S<=2?" disabled":""}>−</button><b>${S}</b><button data-cc="s+"${S>=8?" disabled":""}>+</button></div>
+      <div><span>סבבים</span><button data-cc="n+">+</button><b>${c.N}</b><button data-cc="n-">−</button></div>
+      <div><span>תחנות</span><button data-cc="s+"${S>=8?" disabled":""}>+</button><b>${S}</b><button data-cc="s-"${S<=2?" disabled":""}>−</button></div>
       <p class="ctot">${S} תחנות × ${c.N} סבבים · ${cMMSS(cTotal())} דק׳</p></div>
     <p class="ctip">לוחצים על תחנה כדי להחליף את התרגיל. ${cGroups(N).length>1?"כל קבוצה מתחילה בתחנה אחרת ועוברת עם החץ.":""}</p>`;}
 // --- the running timer: sounds and the moving parts
@@ -4328,7 +4328,7 @@ function cRun(){clearInterval(cIv);cLast=null;cTick();if(SG.ct&&SG.ct.p==null)cI
 const CTPRE={w:[20,30,40,45,50,60,90,120],r:[0,10,15,20,30,45,60,90]};
 function cTimeSheet(k){const c=cCfg(),v=k==="w"?c.W:c.R;
   $("mbody").innerHTML=`<p class="mcap">מעגל הכוח</p><h3 class="mtitle">${k==="w"?"זמן עבודה בכל תחנה":"זמן מנוחה ומעבר בין תחנות"}</h3>
-    <div class="ctsv"><button data-ct="${k}:-5" aria-label="פחות 5 שניות" dir="ltr">−5</button><b dir="ltr">${cMMSS(v)}</b><button data-ct="${k}:5" aria-label="עוד 5 שניות" dir="ltr">+5</button></div>
+    <div class="ctsv"><button data-ct="${k}:5" aria-label="עוד 5 שניות" dir="ltr">+5</button><b dir="ltr">${cMMSS(v)}</b><button data-ct="${k}:-5" aria-label="פחות 5 שניות" dir="ltr">−5</button></div>
     <div class="ctsp">${CTPRE[k].map(x=>`<button class="${x===v?"on":""}" data-ct="${k}=${x}">${x<60?x+" שנ׳":cMMSS(x)+" דק׳"}</button>`).join("")}</div>
     <button class="ctok" data-ct="ok">סיום</button>`;
   if($("modal").hidden){modalIn();document.body.classList.add("noscroll");}}
