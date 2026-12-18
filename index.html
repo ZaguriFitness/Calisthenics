@@ -1232,7 +1232,6 @@ window.THEME=(function(){
     <div class="vhead"><button class="back" data-back="home" aria-label="חזרה">→</button><h2 id="famname"></h2></div>
     <div class="wheelwrap mini"><svg class="wheel mini" id="wheel2" viewBox="-160 -160 320 320" direction="ltr"></svg></div>
     <div class="fhero" id="fhero" aria-hidden="true"></div>
-    <p class="famdesc" id="famdesc"></p>
     <div class="lcards" id="lcards"></div>
   </div>
 
@@ -1252,7 +1251,6 @@ window.THEME=(function(){
       <button id="exp" type="button">גיבוי לקובץ</button>
       <label class="btnlike">שחזור מגיבוי<input type="file" id="imp" accept="application/json,.json" hidden></label>
     </div>
-    <p class="fine">הנתונים נשמרים בטלפון הזה בלבד. כדאי לעשות גיבוי מדי פעם.</p>
   </section>
 
   <section id="v-ses" hidden>
@@ -1266,7 +1264,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261218100945";
+const BUILD="20261218101757";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3253,7 +3251,7 @@ function renderRail(){
         <div class="head hasth" role="button" tabindex="0" data-i="${i}" aria-expanded="${open}"><span class="sthumb">${thumb(s)}</span><div class="hbody">
           <div class="top"><span class="name">${s.he?`<bdi class="he">${esc(s.he)}</bdi><span class="sep"> | </span>`:""}<bdi class="en" dir="ltr">${esc(s.en||s.ex).replace(/-/g,"\u2011")}</bdi></span>
             <span class="lvl">רמה ${s.lvn}<span class="dots">${dots(s.lvl)}</span>${s.ring?RTAG:""}</span>${s.band?`<small class="bandnote">גומייה: עבה ← בינונית ← דקה</small>`:""}</div>
-          <p class="one">${esc(firstSentence(s.how))}</p></div>
+          </div>
         </div>
         ${open?`<div class="body">
           ${ILLV.has(s.ex,st.c===1)?`<div class="td"><div class="tdbar"><span class="tdmsg">טוען תלת-ממד…</span><button class="tdplay" hidden>⏸ עצירה</button></div></div>`:""}
@@ -3341,7 +3339,7 @@ $("fgrid").onclick=e=>{const b=e.target.closest(".fcard");if(b) pickFam(+b.datas
 // the exercise a ladder card shows: the one it is named after (not whatever step sits in the middle)
 function famRep(T,L){const steps=L?L.steps:T.ladders.flatMap(x=>x.steps),nmEn=L?lnEn(L.name):"";
   return steps.find(x=>x.ex===(L?CARDEX[L.name]:CARDEX[T.name]))||(L&&steps.filter(x=>!/Band|Negative|Assisted|Raise|Progression/i.test(x.ex)).find(x=>x.en===nmEn||x.ex===nmEn||x.ex==="Full "+nmEn))||steps[Math.min(steps.length-1,Math.floor(steps.length*0.55))];}
-function renderFam(){const F=FAM[lv.f];$("famname").textContent=F.n;$("famdesc").textContent=F.d;$("fhero").innerHTML=`<img src="media/fam/${F.img}.webp?v=2" alt="" class="fh-${F.img}">`;wheelSvg($("wheel2"),lv.f,true);
+function renderFam(){const F=FAM[lv.f];$("famname").textContent=F.n;$("fhero").innerHTML=`<img src="media/fam/${F.img}.webp?v=2" alt="" class="fh-${F.img}">`;wheelSvg($("wheel2"),lv.f,true);
   $("lcards").innerHTML=F.L.map(r=>{const q=famRef(r);if(!q)return "";const T=TR()[q.ti],L=q.li<0?null:T.ladders[q.li];
     const he=L?lnHe(L.name):(SKILLNAME[T.name]||[T.name])[0],en=L?lnEn(L.name):(SKILLNAME[T.name]||["",""])[1];
     const sub=L?"":`${T.ladders.length} פרקים`;
@@ -3971,7 +3969,7 @@ function openCard(p,bi,ci){
       <div class="box pass"><b>מתי עוברים לשלב הבא</b>${esc(st.pass)}</div>
       <div class="grid2"><div class="box"><b>אם קשה מדי</b>${esc(st.assist)}</div><div class="box"><b>ציוד</b>${esc(st.equip)}</div>
         <div class="box"><b>דגשים</b>${esc(st.cues)}</div><div class="box"><b>טעויות נפוצות</b>${esc(st.mist)}</div></div>
-      ${c.k?`<p class="fine">כל מתאמן עושה את השלב שלו בסולם הזה. התרגיל כאן הוא הבסיסי.</p>`:""}`;
+`;
   } else h+=`<div class="ill big">${c.svg||""}</div>${c.how?`<p class="how">${esc(c.how)}</p>`:""}`;
   // the pop-up takes the color of the block the card came from
   const mc=$("modal").querySelector(".mcard");mc.classList.add("hue");mc.style.setProperty("--h",((PLANS.indexOf(p)*47+188)%360)+bi*28);
@@ -4277,7 +4275,7 @@ function circHtml(N){const S=cN(),st=cSt(),c=cCfg(),R=38,gap=Math.min(17,360/S*0
       <div><span>סבבים</span><button data-cc="n+">+</button><b>${c.N}</b><button data-cc="n-">−</button></div>
       <div><span>תחנות</span><button data-cc="s+"${S>=8?" disabled":""}>+</button><b>${S}</b><button data-cc="s-"${S<=2?" disabled":""}>−</button></div>
       <p class="ctot">${S} תחנות × ${c.N} סבבים · ${cMMSS(cTotal())} דק׳</p></div>
-    <p class="ctip">לוחצים על תחנה כדי להחליף את התרגיל. ${cGroups(N).length>1?"כל קבוצה מתחילה בתחנה אחרת ועוברת עם החץ.":""}</p>`;}
+`;}
 // --- the running timer: sounds and the moving parts
 let cIv=0,cLast=null,actx=null;
 function tone(f,d,v){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
@@ -4430,11 +4428,11 @@ function renderSes(){const N=Math.max(1,Math.min(8,SG.n||4)),O=gOrder(),cu=gCust
   const GR=gGroups(N),G=GR.length,ST=[st[2][0][0],st[2][0][1],st[2][1][0],st[2][1][1]].map((r,i)=>gRef("c:"+st[0]+":"+i,r));
   const has=pre=>Object.keys(cu).some(k=>k.startsWith(pre));
   const reset=pre=>has(pre)?`<button class="greset" data-pre="${esc(pre)}">החזרת התרגילים המקוריים</button>`:"";
-  const blk=(n,title,min,fmt,body,id)=>`<section class="gblk${SG.open===id?" gopen":""}" data-drag="${id==="w"||id==="r"?"fix":"blk"}" data-k="${id}"><div class="gbh"><i>${n}</i><div><b>${title}</b><small>${min} דק׳ · ${fmt}</small></div>${id==="c"?"":gTimer(id,min)}<em class="gchev" aria-hidden="true"></em></div>${body}</section>`;
+  const blk=(n,title,min,fmt,body,id)=>`<section class="gblk${SG.open===id?" gopen":""}" data-drag="${id==="w"||id==="r"?"fix":"blk"}" data-k="${id}"><div class="gbh"><i>${n}</i><div><b>${title}</b><small>${min} דק׳</small></div>${id==="c"?"":gTimer(id,min)}<em class="gchev" aria-hidden="true"></em></div>${body}</section>`;
   const B={};
   B.w=n=>blk(n,"חימום",8,"כולם ביחד, מלמעלה למטה",`<ol class="gwl">${GWARM.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join("")}</ol>`,"w");
   B.s=n=>blk(n,"מיומנות: "+esc(sk[1]),12,"כולם ביחד, בתורות: ניסיון אחד איכותי, והבא בתור",
-    `<p class="gtip">כל אחד בגרסה שמתאימה לו. בזמן שאחד מנסה, האחרים נחים, וזה הזמן לתקן טכניקה.</p>${gStation(gRef("s:"+sk[0],sk[2][sk[2].length-1]),"★","s:"+sk[0])}${reset("s:"+sk[0])}`,"s");
+    `${gStation(gRef("s:"+sk[0],sk[2][sk[2].length-1]),"★","s:"+sk[0])}${reset("s:"+sk[0])}`,"s");
   B.c=n=>blk(n,"כוח: "+esc(st[1]),Math.max(1,Math.round(cTotal()/60)),`מעגל של ${cSt().length} תחנות · ${SG.cR||4} סבבים`,
     circHtml(N)+`<details class="gvers"><summary>הגרסה של כל מתאמן בכל תחנה</summary>${cSt().map((x,i)=>gStation(x,String(i+1),cSlot(i))).join("")}</details>`+reset("k:"+st[0]+":"),"c");
   B.f=n=>blk(n,"ליבה",8,"כולם ביחד במעגל: 30 שנ׳ עבודה, 15 שנ׳ מנוחה, 3 סבבים",GFIN.map((r,i)=>gStation(gRef("f:"+i,r),"C"+(i+1),"f:"+i)).join("")+reset("f:"),"f");
