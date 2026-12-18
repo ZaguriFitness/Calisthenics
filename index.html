@@ -1176,6 +1176,19 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 .ctdial .ctdv{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none}
 .ctdial .ctdv b{font-size:clamp(2.2rem,12vw,3rem);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
 .ctdial .ctdv small{font-size:.72rem;color:var(--muted);font-weight:700;margin-top:4px}
+/* rounds to the right of start, stations to its left, one row */
+#sbody .crow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:6px 0 4px}
+#sbody .cside{display:grid;justify-items:center;gap:4px;padding:6px 4px;border-radius:16px;background:var(--w3);box-shadow:var(--w3s)}
+#sbody .cside>span{font-size:.7rem;font-weight:800;color:var(--muted)}
+#sbody .cside>div{display:flex;align-items:center;gap:6px}
+#sbody .cside b{min-width:1.4ch;text-align:center;font-weight:900}
+#sbody .cside button{font:inherit;font-weight:900;width:30px;height:30px;border-radius:50%;border:1px solid var(--p3b);background:var(--p3);color:var(--ink);cursor:pointer;padding:0}
+#sbody .cside button:disabled{opacity:.35}
+#sbody .crow .cbtns{margin:0;gap:8px}
+#sbody .crow .cbt{padding:12px 18px}
+#sbody .crow .cbt.cic{width:48px;height:48px;padding:0;display:grid;place-items:center;font-size:1.05rem}
+#sbody .ctot{margin:4px 0 8px;font-size:.74rem;color:var(--muted);text-align:center}
+#sbody .crow .cbt.cic svg{width:22px;height:22px;fill:currentColor}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1276,7 +1289,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261218114757";
+const BUILD="20261218115421";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4294,11 +4307,12 @@ function circHtml(N){const S=cN(),st=cSt(),c=cCfg(),R=38,gap=Math.min(17,360/S*0
       <button class="chalf cwk" data-cc="ew" aria-label="שינוי זמן העבודה"><small>עבודה</small><b id="cdw" dir="ltr">${cMMSS(c.W)}</b></button>
       <button class="chalf crs" data-cc="er" aria-label="שינוי זמן המנוחה"><b id="cdr" dir="ltr">${cMMSS(c.R)}</b><small>מנוחה ומעבר</small></button>
       <span class="crd" id="crd">סבב 1 מתוך ${c.N}</span></div></div>
-    <div class="cbtns">${run?`<button class="cbt cpause" data-cc="pause">⏸ השהה</button>`:`<button class="cbt cgo" data-cc="go">▶ ${paused?"המשך":"התחל"}</button>`}${SG.ct?`<button class="cbt" data-cc="stop">⏹ איפוס</button>`:""}</div>
-    <div class="ccfg">
-      <div><span>סבבים</span><button data-cc="n+">+</button><b>${c.N}</b><button data-cc="n-">−</button></div>
-      <div><span>תחנות</span><button data-cc="s+"${S>=8?" disabled":""}>+</button><b>${S}</b><button data-cc="s-"${S<=2?" disabled":""}>−</button></div>
-      <p class="ctot">${S} תחנות × ${c.N} סבבים · ${cMMSS(cTotal())} דק׳</p></div>
+    <div class="crow">
+      <div class="cside"><span>סבבים</span><div><button data-cc="n+">+</button><b>${c.N}</b><button data-cc="n-">−</button></div></div>
+      <div class="cbtns">${SG.ct?`${run?`<button class="cbt cic cpause" data-cc="pause" aria-label="השהה"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button>`:`<button class="cbt cic cgo" data-cc="go" aria-label="המשך"><svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>`}<button class="cbt cic" data-cc="stop" aria-label="איפוס"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>`
+        :`<button class="cbt cgo" data-cc="go">▶ התחל</button>`}</div>
+      <div class="cside"><span>תחנות</span><div><button data-cc="s+"${S>=8?" disabled":""}>+</button><b>${S}</b><button data-cc="s-"${S<=2?" disabled":""}>−</button></div></div></div>
+    <p class="ctot">${S} תחנות × ${c.N} סבבים · ${cMMSS(cTotal())} דק׳</p>
 `;}
 // --- the running timer: sounds and the moving parts
 let cIv=0,cLast=null,actx=null;
