@@ -1264,7 +1264,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261218103241";
+const BUILD="20261218110721";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4298,27 +4298,39 @@ function tone(f,d,v){try{actx=actx||new (window.AudioContext||window.webkitAudio
 const CSND=(()=>{const sr=22050,S=Math.sin,P=2*Math.PI;
   const wav=(dur,fn)=>{const n=Math.floor(sr*dur),b=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
     w(0,"RIFF");b.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,"data");b.setUint32(40,n*2,true);
-    for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,fn(i/sr)));b.setInt16(44+i*2,v*32767*.85,true);}return URL.createObjectURL(new Blob([b],{type:"audio/wav"}));};
-  const note=(t,t0,f,d,a)=>{const x=t-t0;if(x<0)return 0;const e=(x<.006?x/.006:1)*Math.exp(-x*d);return a*e*(S(P*f*x)+.35*S(P*2*f*x)+.12*S(P*3*f*x));};
+    // the last 45% fades out along a smooth curve, so a sound dies away instead of stopping
+    for(let i=0;i<n;i++){const t=i/sr,u=t/dur,f=u<.55?1:0.5+0.5*Math.cos(Math.PI*(u-.55)/.45);const v=Math.max(-1,Math.min(1,fn(t)*f));b.setInt16(44+i*2,v*32767*.85,true);}
+    return URL.createObjectURL(new Blob([b],{type:"audio/wav"}));};
+  // a bell-like note: quick attack, long ringing release
+  const note=(t,t0,f,d,a)=>{const x=t-t0;if(x<0)return 0;const e=(x<.008?x/.008:1)*Math.exp(-x*d);return a*e*(S(P*f*x)+.32*S(P*2*f*x)*Math.exp(-x*d*.6)+.1*S(P*3*f*x)*Math.exp(-x*d));};
   const GEN={
-    // work: bright and rising, "go!" (two quick high notes, then a ringing top note)
-    work:()=>wav(1.1,t=>note(t,0,988,9,.5)+note(t,.11,1319,9,.5)+note(t,.22,1760,3.2,.6)),
-    // rest: low and falling, "ding-dong" (soft, long)
-    rest:()=>wav(1.5,t=>note(t,0,784,2.6,.55)+note(t,.42,523,2.2,.6)),
-    // rest ending: a short wooden tick each of the last three seconds
-    tick:()=>wav(.16,t=>{const e=t<.003?t/.003:Math.exp(-t*38);return e*(S(P*1200*t)*.7+S(P*2400*t)*.25);})};
-  const el={};const get=k=>el[k]||(el[k]=Object.assign(new Audio(GEN[k]()),{preload:"auto"}));
-  // from the start tap: let iOS play each one later on its own
-  function prime(skip){for(const k in GEN){const a=get(k);if(k===skip)continue;a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{a.pause();a.currentTime=0;a.muted=false;}).catch(()=>{a.muted=false;});else{a.pause();a.muted=false;}}}
+    // work: bright and rising, "go!" (two quick high notes, then a top note that rings on and fades slowly)
+    work:()=>wav(2.6,t=>note(t,0,988,5,.42)+note(t,.12,1319,4,.42)+note(t,.24,1760,1.35,.55)+note(t,.24,880,1.6,.18)),
+    // rest: low and falling, "ding-dong", long and soft
+    rest:()=>wav(3.2,t=>note(t,0,784,1.5,.5)+note(t,.45,523,1.15,.58)+note(t,.45,262,1.4,.16)),
+    // fallback for the spoken countdown: a short wooden tick
+    tick:()=>wav(.3,t=>{const e=t<.003?t/.003:Math.exp(-t*20);return e*(S(P*1200*t)*.7+S(P*2400*t)*.25);})};
+  const el={};const get=k=>el[k]||(el[k]=Object.assign(new Audio(GEN[k]?GEN[k]():k),{preload:"auto"}));
+  // the countdown read out in English: recorded voice files when the app has them, else the phone's own voice
+  const WORD=["","one","two","three","four","five"],VF=window.CVOICE||null;   // CVOICE: {1:"media/voice/1.m4a",...}
+  let voice=null;const pickVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+    voice=vs.find(v=>/Samantha|Daniel|Alex|Karen|Moira|Google US English/i.test(v.name))||vs.find(v=>/en-US/i.test(v.lang))||vs[0]||null;}catch(e){}};
+  try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
+  function say(n){if(VF&&VF[n]){play(VF[n],()=>sayTTS(n));return;}sayTTS(n);}
+  function sayTTS(n){try{if(!("speechSynthesis" in window)){play("tick");return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(WORD[n]);
+    u.lang="en-US";if(voice)u.voice=voice;u.rate=1.05;u.pitch=1;u.volume=1;speechSynthesis.speak(u);}catch(e){play("tick");}}
+  // from the start tap: let iOS play each one later on its own (and wake the speech voice)
+  function prime(skip){const ks=[...Object.keys(GEN),...(VF?Object.values(VF):[])];
+    for(const k of ks){const a=get(k);if(k===skip)continue;a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{a.pause();a.currentTime=0;a.muted=false;}).catch(()=>{a.muted=false;});else{a.pause();a.muted=false;}}
+    if(!VF)try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u);}catch(e){}}
   function play(k,fb){const a=get(k);try{a.muted=false;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>fb&&fb());}catch(e){fb&&fb();}}
-  return {prime,play};})();
+  return {prime,play,say};})();
 const cWorkSnd=()=>{CSND.play("work",()=>{tone(988,.18);setTimeout(()=>tone(1319,.5),190);});try{navigator.vibrate&&navigator.vibrate([120,60,220])}catch(e){}};
 const cRestSnd=()=>{CSND.play("rest",()=>tone(523,.75));try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}};
-const cTickSnd=()=>CSND.play("tick",()=>tone(880,.12,.45));
 function cTick(){const t=SG.ct;if(!t){clearInterval(cIv);cPaint(cAt(0),null);return;}const e=cEl(),A=cAt(e),run=t.p==null;
   if(run&&cLast){if(A.done&&!cLast.done){clearInterval(cIv);SG.ct=null;sgSave();wakeOff();alarmUp("מעגל הכוח הסתיים 💪");cLast=null;if(view==="ses")renderSes();return;}
     if(A.k!==cLast.k||A.work!==cLast.work){if(A.work)cWorkSnd();else cRestSnd();}
-    else if(!A.work){const s=Math.ceil(A.left);if(s<=3&&s>=1&&s!==Math.ceil(cLast.left))cTickSnd();}}   // (ticks only as the rest runs out)
+    else{const s=Math.ceil(A.left);if(s<=5&&s>=1&&s!==Math.ceil(cLast.left))CSND.say(s);}}   // five, four, three, two, one: the end of every work and every rest
   cLast=A;cPaint(A,t);}
 // each arrow runs on the circle from just outside one station's picture ring to just before the next one's
 // (measured on the drawn pictures, so it never reaches into a picture whatever the number of stations)
