@@ -1164,6 +1164,18 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 .ctsp button{font:inherit;font-weight:800;padding:12px 4px;border-radius:14px;border:1px solid var(--p3b);background:var(--p3);color:var(--ink);cursor:pointer}
 .ctsp button.on{background:var(--ac)!important;color:#111;border-color:transparent}
 .ctok{display:block;width:100%;margin:16px 0 4px;font:inherit;font-weight:900;padding:14px;border-radius:999px;border:0;background:var(--ac)!important;color:#111;cursor:pointer}
+/* the round time dial */
+.ctdial{position:relative;width:min(68vw,270px);aspect-ratio:1;margin:8px auto 14px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+.ctdial svg{position:absolute;inset:0;width:100%;height:100%}
+.ctdial .ctk line{stroke:rgba(127,127,135,.35);stroke-width:1.2;stroke-linecap:round}.ctdial .ctk line.m{stroke:rgba(127,127,135,.75);stroke-width:2}
+.ctdial .ctrk{fill:none;stroke:rgba(127,127,135,.18);stroke-width:12}
+.ctdial .ctfull{fill:none;stroke:rgba(var(--acr),.28);stroke-width:12;transition:opacity .2s}
+.ctdial .ctarc{fill:none;stroke:var(--ac);stroke-width:12;stroke-linecap:round;transform:rotate(-90deg);transform-origin:100px 100px;filter:drop-shadow(0 0 4px rgba(var(--acr),.6))}
+.ctdial .ctknob{fill:#fff;stroke:var(--ac);stroke-width:4;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.ctdial.on .ctknob{r:13}
+.ctdial .ctdv{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none}
+.ctdial .ctdv b{font-size:clamp(2.2rem,12vw,3rem);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.ctdial .ctdv small{font-size:.72rem;color:var(--muted);font-weight:700;margin-top:4px}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1264,7 +1276,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261218111233";
+const BUILD="20261218113418";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4372,9 +4384,15 @@ function cRun(){clearInterval(cIv);cLast=null;cTick();if(SG.ct&&SG.ct.p==null)cI
 const CTPRE={w:[20,30,40,45,50,60,90,120],r:[0,10,15,20,30,45,60,90]};
 function cTimeSheet(k){const c=cCfg(),v=k==="w"?c.W:c.R;
   $("mbody").innerHTML=`<p class="mcap">מעגל הכוח</p><h3 class="mtitle">${k==="w"?"זמן עבודה בכל תחנה":"זמן מנוחה ומעבר בין תחנות"}</h3>
-    <div class="ctsv"><button data-ct="${k}:5" aria-label="עוד 5 שניות" dir="ltr">+5</button><b dir="ltr">${cMMSS(v)}</b><button data-ct="${k}:-5" aria-label="פחות 5 שניות" dir="ltr">−5</button></div>
+    <div class="ctdial" data-k="${k}" role="slider" aria-label="סיבוב משנה את השניות" aria-valuenow="${v}">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><g class="ctk">${Array.from({length:60},(_,i)=>{const a=i*6*Math.PI/180,r1=i%5?86:82,r2=92;
+        return `<line x1="${(100+r1*Math.sin(a)).toFixed(1)}" y1="${(100-r1*Math.cos(a)).toFixed(1)}" x2="${(100+r2*Math.sin(a)).toFixed(1)}" y2="${(100-r2*Math.cos(a)).toFixed(1)}"${i%5?"":` class="m"`}/>`;}).join("")}</g>
+        <circle cx="100" cy="100" r="72" class="ctrk"/><circle cx="100" cy="100" r="72" class="ctfull"/><circle cx="100" cy="100" r="72" class="ctarc" pathLength="60"/>
+        <circle r="11" class="ctknob" cx="100" cy="28"/></svg>
+      <div class="ctdv"><b dir="ltr">${cMMSS(v)}</b><small>סובבו את העיגול</small></div></div>
     <div class="ctsp">${CTPRE[k].map(x=>`<button class="${x===v?"on":""}" data-ct="${k}=${x}">${x<60?x+" שנ׳":cMMSS(x)+" דק׳"}</button>`).join("")}</div>
     <button class="ctok" data-ct="ok">סיום</button>`;
+  {const d=$("mbody").querySelector(".ctdial");if(d)ctPaint(d,v);}
   if($("modal").hidden){modalIn();document.body.classList.add("noscroll");}}
 function cCmd(k){const c=cCfg();SG.cn=SG.cn||{};
   if(k==="ew"||k==="er"){if(SG.ct&&SG.ct.p==null)return;cTimeSheet(k[1]==="w"?"w":"r");return;}
@@ -4417,6 +4435,21 @@ $("sbody").addEventListener("contextmenu",e=>{if(e.target.closest(".circ .cst"))
 $("sbody").addEventListener("click",e=>{const b=e.target.closest("[data-cc],[data-cs]");if(!b)return;if(cNoClick&&b.dataset.cs!=null){e.stopPropagation();e.preventDefault();return;}e.stopPropagation();e.preventDefault();
   if(b.dataset.cc)cCmd(b.dataset.cc);else cPick(+b.dataset.cs);},true);
 setTimeout(()=>{if(SG.ct&&SG.ct.p==null)cRun();},0);
+// the round time dial: turning a finger around it changes the time a second at a time (a full turn = 60 s)
+function ctPaint(d,v){const svg=d.querySelector("svg"),m=v%60,ang=m*6*Math.PI/180;
+  svg.querySelector(".ctarc").style.strokeDasharray=`${m} 60`;svg.querySelector(".ctfull").style.opacity=v>=60?1:0;
+  const kn=svg.querySelector(".ctknob");kn.setAttribute("cx",(100+72*Math.sin(ang)).toFixed(1));kn.setAttribute("cy",(100-72*Math.cos(ang)).toFixed(1));
+  d.querySelector(".ctdv b").textContent=cMMSS(v);d.setAttribute("aria-valuenow",v);}
+let ctD=null;
+$("mbody").addEventListener("pointerdown",e=>{const d=e.target.closest(".ctdial");if(!d)return;e.preventDefault();const k=d.dataset.k,c=cCfg();
+  const r=d.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,an=ev=>Math.atan2(ev.clientX-cx,-(ev.clientY-cy))*180/Math.PI;
+  ctD={d,k,cx,cy,an,a:an(e),acc:k==="w"?c.W:c.R,v:k==="w"?c.W:c.R};try{d.setPointerCapture(e.pointerId)}catch(_){}d.classList.add("on");});
+$("mbody").addEventListener("pointermove",e=>{const D=ctD;if(!D)return;let a=D.an(e),da=a-D.a;if(da>180)da-=360;if(da<-180)da+=360;D.a=a;
+  D.acc+=da/6;const lo=D.k==="w"?5:0,hi=D.k==="w"?600:300;D.acc=Math.max(lo,Math.min(hi,D.acc));const v=Math.round(D.acc);
+  if(v!==D.v){D.v=v;if(D.k==="w")SG.cw=v;else SG.cr=v;ctPaint(D.d,v);try{navigator.vibrate&&navigator.vibrate(4)}catch(_){}}});
+const ctUp=()=>{const D=ctD;ctD=null;if(!D)return;D.d.classList.remove("on");sgSave();const y=window.scrollY;renderSes();window.scrollTo(0,y);
+  D.d.closest("#mbody")&&cTimeSheet(D.k);};
+$("mbody").addEventListener("pointerup",ctUp);$("mbody").addEventListener("pointercancel",ctUp);
 $("mbody").addEventListener("click",e=>{const b=e.target.closest("[data-ct]");if(!b)return;const v=b.dataset.ct;
   if(v==="ok"){closeCard();return;}
   const k=v[0],c=cCfg(),cur=k==="w"?c.W:c.R;let n=v[1]==="="?+v.slice(2):cur+(+v.slice(2));
