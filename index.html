@@ -1264,7 +1264,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261218101757";
+const BUILD="20261218103241";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3723,6 +3723,18 @@ function show(v){if(v==="tr")v="plan";
   if(v==="tmr") TMR.render();
 }
 $("tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){show(b.dataset.v);window.scrollTo(0,0);}};
+// swipe between the main screens: finger to the right = the next screen (to the left in the bar), to the left = back.
+// Not where a sideways move already means something (3D view, a held station, sideways lists, fields, open sheets)
+(()=>{let sw=null;
+  const sideScroll=el=>{for(let x=el;x&&x!==document.body;x=x.parentElement){if(x.scrollWidth>x.clientWidth+4){const o=getComputedStyle(x).overflowX;if(o==="auto"||o==="scroll")return true;}}return false;};
+  document.addEventListener("touchstart",e=>{sw=null;if(e.touches.length!==1)return;const t=e.target;
+    if(!$("modal").hidden||$("intro")||t.closest("input,textarea,select,canvas,.tdcv,.circ .cst,.td,[data-noswipe]")||sideScroll(t))return;
+    sw={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};},{passive:true});
+  document.addEventListener("touchend",e=>{const s=sw;sw=null;if(!s||(typeof cDragS!=="undefined"&&cDragS&&cDragS.on))return;const c=e.changedTouches[0],dx=c.clientX-s.x,dy=c.clientY-s.y;
+    if(Date.now()-s.t>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8)return;
+    const i=TABORD.indexOf(view),j=i+(dx>0?1:-1);if(i<0||j<0||j>=TABORD.length)return;
+    show(TABORD[j]);window.scrollTo(0,0);},{passive:true});
+  document.addEventListener("touchcancel",()=>{sw=null;},{passive:true});})();
 function openStep(k,x){
   const L=LAD(k);if(!L)return;
   // a step of one of the handstand ladders opens in the handstand path (its chapters)
