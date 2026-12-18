@@ -1132,6 +1132,38 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 #sbody .circ.cnoanim .cst .cimg{transition:none!important}
 /* every station has the lit ring (inner orange line and a soft glow), not only those with a group on them */
 #sbody .circ .cst .cimg{box-shadow:inset 0 0 0 2px var(--ac),0 0 18px rgba(var(--acr),.55),0 10px 20px -10px rgba(0,0,0,.95)}
+/* circuit centre in two halves: work above, rest below; tap a half to set its time */
+.cmid .chalf{position:absolute;left:0;right:0;display:grid;justify-items:center;align-content:center;gap:0;padding:0!important;margin:0;border:0!important;
+  background:none!important;box-shadow:none!important;color:var(--ink);font:inherit;cursor:pointer;transform:none!important;-webkit-tap-highlight-color:transparent}
+.cmid .cwk{top:0;height:50%;align-content:end;padding-bottom:13px!important;border-radius:999px 999px 0 0}
+.cmid .crs{bottom:0;height:50%;align-content:start;padding-top:13px!important;border-radius:0 0 999px 999px}
+#sbody .circ .cmid{width:47%}
+.cmid .chalf b{font-size:clamp(1.3rem,6.4vw,1.9rem);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.cmid .chalf small{font-size:.7rem;font-weight:800;color:var(--muted)}
+.cmid .cwk small{color:var(--ac)}.cmid .crs small{color:#4FC3F7}
+.cmid .chalf:active{background:rgba(127,127,135,.12)!important}
+.cmid::after{content:"";position:absolute;left:14%;right:14%;top:50%;height:1px;background:rgba(127,127,135,.35)}
+.cmid .crd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;white-space:nowrap;font-size:.58rem;font-weight:800;color:var(--muted);
+  padding:1px 7px;border-radius:999px;background:var(--surface,#fff);box-shadow:0 0 0 1px rgba(127,127,135,.25)}
+:root[data-theme="dark"] .cmid .crd{background:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cmid .crd{background:#111}}
+.circ.cpaused .crd::after{content:" · מושהה"}
+/* the half that runs now stands out, the other fades back */
+.circ.crun.cwork .crs,.circ.crun.crest .cwk{opacity:.4}
+.circ.crun.cwork .cwk b{color:var(--ac)}.circ.crun.crest .crs b{color:#4FC3F7}
+/* rounds and stations in one compact row */
+#sbody .ccfg>div{grid-template-columns:auto auto 1fr auto;padding:6px 8px}
+#sbody .ccfg>div span{grid-column:auto;align-self:center}
+#sbody .ccfg button{width:30px;height:30px}
+#sbody .gblk[data-k="c"] .greset{padding:3px 10px;font-size:.72rem;opacity:.8}
+/* the time sheet */
+.ctsv{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0 16px}
+.ctsv b{font-size:2.6rem;font-weight:900;font-variant-numeric:tabular-nums;min-width:4ch;text-align:center}
+.ctsv button{font:inherit;font-weight:900;width:58px;height:58px;border-radius:50%;border:1px solid var(--p3b);background:var(--p3);color:var(--ink);cursor:pointer}
+.ctsp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ctsp button{font:inherit;font-weight:800;padding:12px 4px;border-radius:14px;border:1px solid var(--p3b);background:var(--p3);color:var(--ink);cursor:pointer}
+.ctsp button.on{background:var(--ac)!important;color:#111;border-color:transparent}
+.ctok{display:block;width:100%;margin:16px 0 4px;font:inherit;font-weight:900;padding:14px;border-radius:999px;border:0;background:var(--ac)!important;color:#111;cursor:pointer}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1234,7 +1266,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261218100132";
+const BUILD="20261218100600";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4237,11 +4269,11 @@ function circHtml(N){const S=cN(),st=cSt(),c=cCfg(),R=38,gap=Math.min(17,360/S*0
   return `<div class="circ" id="circ"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="carh" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ac)"/></marker></defs>
       <circle cx="50" cy="50" r="${R}" class="ctrack"/>${arcs}</svg>${stns}${grs}
     <div class="cmid"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="crk"/><circle cx="50" cy="50" r="46" class="cpr" id="cpr" pathLength="1000"/></svg>
-      <span class="cph" id="cph">מוכן</span><b class="cdig" id="cdig" dir="ltr">${cMMSS(c.W)}</b><small id="crd">סבב 1 מתוך ${c.N}</small></div></div>
+      <button class="chalf cwk" data-cc="ew" aria-label="שינוי זמן העבודה"><small>עבודה</small><b id="cdw" dir="ltr">${cMMSS(c.W)}</b></button>
+      <button class="chalf crs" data-cc="er" aria-label="שינוי זמן המנוחה"><b id="cdr" dir="ltr">${cMMSS(c.R)}</b><small>מנוחה ומעבר</small></button>
+      <span class="crd" id="crd">סבב 1 מתוך ${c.N}</span></div></div>
     <div class="cbtns">${run?`<button class="cbt cpause" data-cc="pause">⏸ השהה</button>`:`<button class="cbt cgo" data-cc="go">▶ ${paused?"המשך":"התחל"}</button>`}${SG.ct?`<button class="cbt" data-cc="stop">⏹ איפוס</button>`:""}</div>
     <div class="ccfg">
-      <div><span>עבודה</span><button data-cc="w-">−</button><b>${c.W} שנ׳</b><button data-cc="w+">+</button></div>
-      <div><span>מנוחה ומעבר</span><button data-cc="r-">−</button><b>${c.R} שנ׳</b><button data-cc="r+">+</button></div>
       <div><span>סבבים</span><button data-cc="n-">−</button><b>${c.N}</b><button data-cc="n+">+</button></div>
       <div><span>תחנות</span><button data-cc="s-"${S<=2?" disabled":""}>−</button><b>${S}</b><button data-cc="s+"${S>=8?" disabled":""}>+</button></div>
       <p class="ctot">${S} תחנות × ${c.N} סבבים · ${cMMSS(cTotal())} דק׳</p></div>
@@ -4271,9 +4303,10 @@ function cArcs(box,S,R){const b=box.getBoundingClientRect();if(!b.width) return;
     if(a2-a1<4){path.style.display="none";return;}path.style.display="";
     const [x1,y1]=P(a1),[x2,y2]=P(a2);path.setAttribute("d",`M${x1.toFixed(2)} ${y1.toFixed(2)} A${R} ${R} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`);});}
 function cPaint(A,t){const box=$("circ");if(!box)return;const S=A.S,R=38;
-  const dig=$("cdig"),ph=$("cph"),pr=$("cpr"),rd=$("crd");
-  if(dig)dig.textContent=cMMSS(A.left);
-  if(ph){ph.textContent=!t?"מוכן":A.work?"עבודה":"מנוחה · מעבר";box.classList.toggle("cwork",!!t&&A.work);box.classList.toggle("crest",!!t&&!A.work);box.classList.toggle("cpaused",!!t&&t.p!=null);}
+  const dw=$("cdw"),dr=$("cdr"),pr=$("cpr"),rd=$("crd"),C=cCfg();
+  // the running half counts down; the other shows its set time
+  if(dw)dw.textContent=cMMSS(t&&A.work?A.left:C.W);if(dr)dr.textContent=cMMSS(t&&!A.work?A.left:C.R);
+  box.classList.toggle("cwork",!!t&&A.work);box.classList.toggle("crest",!!t&&!A.work);box.classList.toggle("cpaused",!!t&&t.p!=null);box.classList.toggle("crun",!!t);
   if(pr)pr.style.strokeDashoffset=String(Math.round(1000*(t?A.ph:0)));
   if(rd)rd.textContent=`סבב ${A.round} מתוך ${cCfg().N}`;
   const N=Math.max(1,Math.min(8,SG.n||4)),gs=cGroups(N),busy=new Set();
@@ -4291,8 +4324,17 @@ function cPaint(A,t){const box=$("circ");if(!box)return;const S=A.S,R=38;
   // (everything placed; let the drawn state settle before transitions come back, so nothing fades or flies in)
   if(first){void box.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.remove("cnoanim")));}}
 function cRun(){clearInterval(cIv);cLast=null;cTick();if(SG.ct&&SG.ct.p==null)cIv=setInterval(cTick,200);}
+// a half of the centre opens a sheet to set its time (work / rest); not while the timer runs
+const CTPRE={w:[20,30,40,45,50,60,90,120],r:[0,10,15,20,30,45,60,90]};
+function cTimeSheet(k){const c=cCfg(),v=k==="w"?c.W:c.R;
+  $("mbody").innerHTML=`<p class="mcap">מעגל הכוח</p><h3 class="mtitle">${k==="w"?"זמן עבודה בכל תחנה":"זמן מנוחה ומעבר בין תחנות"}</h3>
+    <div class="ctsv"><button data-ct="${k}:-5" aria-label="פחות 5 שניות" dir="ltr">−5</button><b dir="ltr">${cMMSS(v)}</b><button data-ct="${k}:5" aria-label="עוד 5 שניות" dir="ltr">+5</button></div>
+    <div class="ctsp">${CTPRE[k].map(x=>`<button class="${x===v?"on":""}" data-ct="${k}=${x}">${x<60?x+" שנ׳":cMMSS(x)+" דק׳"}</button>`).join("")}</div>
+    <button class="ctok" data-ct="ok">סיום</button>`;
+  if($("modal").hidden){modalIn();document.body.classList.add("noscroll");}}
 function cCmd(k){const c=cCfg();SG.cn=SG.cn||{};
-  if(k==="go"){SND.prime();tone(1,.01,.001);if(!SG.ct)SG.ct={t0:Date.now()};else if(SG.ct.p!=null){SG.ct.t0=Date.now()-SG.ct.p*1000;SG.ct.p=null;}wakeOn();if(cEl()<0.3)cWorkSnd();}
+  if(k==="ew"||k==="er"){if(SG.ct&&SG.ct.p==null)return;cTimeSheet(k[1]==="w"?"w":"r");return;}
+    if(k==="go"){SND.prime();tone(1,.01,.001);if(!SG.ct)SG.ct={t0:Date.now()};else if(SG.ct.p!=null){SG.ct.t0=Date.now()-SG.ct.p*1000;SG.ct.p=null;}wakeOn();if(cEl()<0.3)cWorkSnd();}
   else if(k==="pause"&&SG.ct){SG.ct.p=cEl();wakeOff();}
   else if(k==="stop"){SG.ct=null;wakeOff();}
   else if(k==="w-")SG.cw=Math.max(5,c.W-5);else if(k==="w+")SG.cw=Math.min(600,c.W+5);
@@ -4331,6 +4373,11 @@ $("sbody").addEventListener("contextmenu",e=>{if(e.target.closest(".circ .cst"))
 $("sbody").addEventListener("click",e=>{const b=e.target.closest("[data-cc],[data-cs]");if(!b)return;if(cNoClick&&b.dataset.cs!=null){e.stopPropagation();e.preventDefault();return;}e.stopPropagation();e.preventDefault();
   if(b.dataset.cc)cCmd(b.dataset.cc);else cPick(+b.dataset.cs);},true);
 setTimeout(()=>{if(SG.ct&&SG.ct.p==null)cRun();},0);
+$("mbody").addEventListener("click",e=>{const b=e.target.closest("[data-ct]");if(!b)return;const v=b.dataset.ct;
+  if(v==="ok"){closeCard();return;}
+  const k=v[0],c=cCfg(),cur=k==="w"?c.W:c.R;let n=v[1]==="="?+v.slice(2):cur+(+v.slice(2));
+  n=k==="w"?Math.max(5,Math.min(600,n)):Math.max(0,Math.min(300,n));if(k==="w")SG.cw=n;else SG.cr=n;
+  sgSave();const y=window.scrollY;renderSes();window.scrollTo(0,y);cTimeSheet(k);});
 $("mbody").addEventListener("click",e=>{const b=e.target.closest("[data-cpick],[data-cdel]");if(!b)return;const before=gSnap(),cu=gCust();
   if(b.dataset.cpick!=null){cu[cSlot(+b.dataset.cpick)]=b.dataset.v.split("|");}
   else{const i=+b.dataset.cdel,n=cN(),refs=cSt();for(let j=i;j<n-1;j++)cu[cSlot(j)]=refs[j+1];delete cu[cSlot(n-1)];SG.cn[cPre()]=n-1;}
@@ -4363,7 +4410,7 @@ function renderSes(){const N=Math.max(1,Math.min(8,SG.n||4)),O=gOrder(),cu=gCust
   const GR=gGroups(N),G=GR.length,ST=[st[2][0][0],st[2][0][1],st[2][1][0],st[2][1][1]].map((r,i)=>gRef("c:"+st[0]+":"+i,r));
   const has=pre=>Object.keys(cu).some(k=>k.startsWith(pre));
   const reset=pre=>has(pre)?`<button class="greset" data-pre="${esc(pre)}">החזרת התרגילים המקוריים</button>`:"";
-  const blk=(n,title,min,fmt,body,id)=>`<section class="gblk${SG.open===id?" gopen":""}" data-drag="${id==="w"||id==="r"?"fix":"blk"}" data-k="${id}"><div class="gbh"><i>${n}</i><div><b>${title}</b><small>${min} דק׳ · ${fmt}</small></div>${gTimer(id,min)}<em class="gchev" aria-hidden="true"></em></div>${body}</section>`;
+  const blk=(n,title,min,fmt,body,id)=>`<section class="gblk${SG.open===id?" gopen":""}" data-drag="${id==="w"||id==="r"?"fix":"blk"}" data-k="${id}"><div class="gbh"><i>${n}</i><div><b>${title}</b><small>${min} דק׳ · ${fmt}</small></div>${id==="c"?"":gTimer(id,min)}<em class="gchev" aria-hidden="true"></em></div>${body}</section>`;
   const B={};
   B.w=n=>blk(n,"חימום",8,"כולם ביחד, מלמעלה למטה",`<ol class="gwl">${GWARM.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join("")}</ol>`,"w");
   B.s=n=>blk(n,"מיומנות: "+esc(sk[1]),12,"כולם ביחד, בתורות: ניסיון אחד איכותי, והבא בתור",
