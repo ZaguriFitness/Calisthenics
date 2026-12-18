@@ -1130,6 +1130,8 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 #sbody .circ .cst.ctgt{transform:translate(-50%,-50%) scale(1.06)!important}
 #sbody .circ .cst.ctgt .cimg{box-shadow:0 0 0 2px #fff,0 0 18px rgba(255,255,255,.45)!important}
 #sbody .circ.cnoanim .cst .cimg{transition:none!important}
+/* every station has the lit ring (inner orange line and a soft glow), not only those with a group on them */
+#sbody .circ .cst .cimg{box-shadow:inset 0 0 0 2px var(--ac),0 0 18px rgba(var(--acr),.55),0 10px 20px -10px rgba(0,0,0,.95)}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1232,7 +1234,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261218100102";
+const BUILD="20261218100132";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
