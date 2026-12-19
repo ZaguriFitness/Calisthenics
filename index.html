@@ -1307,7 +1307,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261219100300";
+const BUILD="20261219101041";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3681,12 +3681,36 @@ const LADS=[];
 DATA.forEach((c,ci)=>c.tracks.forEach((t,ti)=>t.ladders.forEach((l,li)=>LADS.push({key:c.name+" › "+t.name+" › "+l.name,ci,ti,li,t:t.name,l:l.name,steps:l.steps}))));
 const LAD=k=>LADS.find(x=>x.key===k);
 const K=(t,l)=>(LADS.find(x=>x.ci===0&&x.t===t&&x.l===l)||{}).key;
-// a parallel-bars station for the group class: the dips path as done on the bars (support, negatives, dips, weighted)
-{const D=LAD(K("דחיפה אנכית","דיפס"));if(D){const PB=["Support Hold — רגליים על הקרקע","Parallel Bar Support Hold","Negative Dip","Band-Assisted Dip","Parallel Bar Dip","Weighted Dip"];
-  LADS.splice(LADS.indexOf(D)+1,0,{key:D.key.replace(/דיפס$/,"מקבילים"),ci:0,ti:D.ti,li:-2,t:D.t,l:"מקבילים",virt:D.key,steps:D.steps.filter(s=>PB.includes(s.ex))})}}
-// a lunges station for the group class: the split-stance steps of the squat path (levels follow the squat level)
-{const Q=LAD(K("רגליים","סקוואטים ותרגילים על רגל אחת"));if(Q){const LU=["Split Squat","Reverse Lunge","Side Lunge","Bulgarian Split Squat"];
-  LADS.splice(LADS.indexOf(Q)+1,0,{key:Q.key.replace(/[^›]+$/," מכרעים"),ci:0,ti:Q.ti,li:-3,t:Q.t,l:"מכרעים",virt:Q.key,steps:Q.steps.filter(s=>LU.includes(s.ex))})}}
+// stations for the group class strength circuit, each a well-known exercise with its easier versions (a subset of a
+// ladder): a trainee's level comes from the source ladder (the nearest step at or below it)
+const VST=[["דחיפה אנכית","דיפס","מקבילים",["Support Hold — רגליים על הקרקע","Parallel Bar Support Hold","Negative Dip","Band-Assisted Dip","Parallel Bar Dip","Weighted Dip"]],
+  ["דחיפה אנכית","דיפס","דיפס בטבעות",["Low Ring Support — רגליים על הקרקע","Ring Support Hold","Ring Dip Negative","Band-Assisted Ring Dip","Ring Dip","RTO Ring Dip","Weighted Ring Dip"]],
+  ["דחיפה אנכית","דחיפה מעל הראש","פייק פוש-אפ",["Pike Hold","Pike Push-Up Hold","Pike Push-Up","Elevated Pike Push-Up","Deficit Pike Push-Up"]],
+  ["דחיפה אנכית","דחיפה מעל הראש","שכיבות בעמידת ידיים",["Wall HSPU Negative","Partial-Range Wall HSPU","Wall Handstand Push-Up","Deficit Handstand Push-Up","Freestanding Handstand Push-Up"]],
+  ["דחיפה אופקית","שכיבות סמיכה","שכיבות יהלום",["Knee Push-Up — שכיבות סמיכה על הברכיים","Push-Up","Diamond Push-Up"]],
+  ["דחיפה אופקית","שכיבות סמיכה","שכיבות ארצ'ר",["Push-Up","Archer Push-Up","Archer Ring Push-Up","Assisted One-Arm Push-Up","One-Arm Push-Up"]],
+  ["דחיפה אופקית","שכיבות סמיכה","שכיבות רגליים מוגבהות",["Push-Up","Decline Push-Up","Elevated Dive Bomber Push-Up","Feet-Elevated Ring Push-Up"]],
+  ["דחיפה אופקית","שכיבות סמיכה","פסאודו פלאנץ'",["Push-Up","Pseudo Planche Push-Up","Ring Pseudo Planche Push-Up"]],
+  ["משיכה אנכית","מתח","מתח לחזה",["Negative Pull-Up","Band-Assisted Pull-Up — מתח עם גומייה","Pull-Up","Chest-to-Bar Pull-Up"]],
+  ["משיכה אופקית","חתירה","חתירה בטבעות",["Ring Row — גוף זקוף","Ring Row — 45°","Ring Row — גוף מקביל","Feet-Elevated Ring Row","Archer Ring Row","One-Arm Ring Row"]],
+  ["רגליים","סקוואטים ותרגילים על רגל אחת","סקוואט",["Supported Squat","Box Squat","Bodyweight Squat"]],
+  ["רגליים","סקוואטים ותרגילים על רגל אחת","פיסטול",["Box Squat","Assisted Pistol Squat","Pistol Squat","Weighted Pistol Squat"]],
+  ["רגליים","סקוואטים ותרגילים על רגל אחת","בולגרי",["Split Squat","Bulgarian Split Squat"]],
+  ["רגליים","סקוואטים ותרגילים על רגל אחת","מכרעים",["Split Squat","Reverse Lunge","Side Lunge"]],
+  ["רגליים","סקוואטים ותרגילים על רגל אחת","שרימפ",["Reverse Lunge","Shrimp Squat"]],
+  ["רגליים","סקוואטים ותרגילים על רגל אחת","סיסי סקוואט",["Supported Sissy Squat","Sissy Squat"]],
+  ["רגליים","שרשרת אחורית","נורדיק",["Assisted Nordic Curl","Nordic Curl Negative","Nordic Curl"]],
+  ["רגליים","שרשרת אחורית","גשר ישבן",["Glute Bridge","Single-Leg Glute Bridge"]],
+  ["רגליים","שרשרת אחורית","RDL על רגל אחת",["Hip Hinge — כפיפת אגן במשקל גוף","Single-Leg RDL"]],
+  ["ליבה","Hollow / אנטי-אקסטנזיה","פלאנק",["Knee Plank","Forearm Plank","Ring Plank — רגליים בטבעות"]],
+  ["ליבה","Hollow / אנטי-אקסטנזיה","הולו",["Dead Bug","Hollow Body Tuck Hold","Hollow Hold","Hollow Rocks"]],
+  ["ליבה","Hollow / אנטי-אקסטנזיה","דרגון פלאג",["Hollow Rocks","Dragon Flag Negative","Dragon Flag"]],
+  ["ליבה","Hollow / אנטי-אקסטנזיה","רולאאוט בטבעות",["Ring Rollout — מברכיים","Ring Body Saw","Standing Ring Rollout"]],
+  ["ליבה","תלייה","הרמות רגליים בתלייה",["Hanging Knee Raise — עם תמיכה","Hanging Knee Raise","Hanging Leg Raise"]],
+  ["ליבה","תלייה","טו-טו-בר",["Hanging Leg Raise","Toes-to-Bar","Hanging Windshield Wipers"]]];
+VST.forEach(([t,l,name,list],n)=>{const S=LAD(K(t,l));if(!S)return;const steps=S.steps.filter(x=>list.includes(x.ex));if(steps.length<2)return;
+  let at=LADS.indexOf(S)+1;while(LADS[at]&&LADS[at].virt===S.key)at++;
+  LADS.splice(at,0,{key:S.key.replace(/[^›]+$/," "+name),ci:0,ti:S.ti,li:-10-n,t:S.t,l:name,virt:S.key,steps});});
 const KP=K("משיכה אנכית","מתח"), KR=K("משיכה אופקית","חתירה"), KPU=K("דחיפה אופקית","שכיבות סמיכה"), KD=K("דחיפה אנכית","דיפס"),
   KO=K("דחיפה אנכית","דחיפה מעל הראש"), KSQ=K("רגליים","סקוואטים ותרגילים על רגל אחת"), KH=K("רגליים","שרשרת אחורית"),
   KCA=K("רגליים","תאומים"), KHO=K("ליבה","Hollow / אנטי-אקסטנזיה"), KHA=K("ליבה","תלייה"), KAR=K("ליבה","אנטי-רוטציה"),
@@ -3742,7 +3766,7 @@ const trById=id=>CO.trainees.find(t=>t.id===id);
 const lvIdx=(tr,k)=>{const L=LAD(k),n=tr.lv&&tr.lv[k];if(L&&n)return L.steps.findIndex(s=>s.ex===n);
   // parallel bars: no level of its own yet → the trainee's dips level (the nearest bars step at or below it)
   if(L&&L.virt&&tr.lv&&tr.lv[L.virt]){const S=LAD(L.virt),si=S.steps.findIndex(s=>s.ex===tr.lv[L.virt]);let best=-1;
-    L.steps.forEach((s,i)=>{if(S.steps.indexOf(s)<=si)best=i;});return best;}
+    L.steps.forEach((s,i)=>{if(S.steps.indexOf(s)<=si)best=i;});return si>=0?Math.max(0,best):-1;}   // (below this station: its easiest version)
   return -1};
 const exName=s=>s.en||s.ex;
 const exFull=s=>s.he?`${s.he} | ${exName(s)}`:exName(s);
@@ -4289,22 +4313,28 @@ const GNAMES=["א׳","ב׳","ג׳","ד׳"];
 
 // ================= strength circuit: stations on a circle, groups rotate, one automatic work / rest timer =================
 const CDEF={pp:[["משיכה אנכית","מתח"],["דחיפה אנכית","מקבילים"],["דחיפה אופקית","שכיבות סמיכה"],["ליבה","L-Sit / V-Sit"]],
-  lc:[["רגליים","סקוואטים ותרגילים על רגל אחת"],["ליבה","Hollow / אנטי-אקסטנזיה"],["רגליים","שרשרת אחורית"],["ליבה","צד"]],
-  fb:[["משיכה אנכית","מתח"],["רגליים","סקוואטים ותרגילים על רגל אחת"],["דחיפה אופקית","שכיבות סמיכה"],["משיכה אופקית","חתירה"]]};
+  lc:[["רגליים","סקוואט"],["ליבה","הולו"],["רגליים","גשר ישבן"],["ליבה","צד"]],
+  fb:[["משיכה אנכית","מתח"],["רגליים","סקוואט"],["דחיפה אופקית","שכיבות סמיכה"],["משיכה אופקית","חתירה"]]};
 // the stations a strength circuit can hold, by category (skills such as handstands, levers and planche are not stations)
-const CPULL=[["משיכה אנכית","מתח"],["משיכה אופקית","חתירה"],["משיכה אנכית","מתח יד אחת"]],
-  CPUSH=[["דחיפה אופקית","שכיבות סמיכה"],["דחיפה אנכית","מקבילים"],["דחיפה אנכית","דיפס"],["דחיפה אנכית","דחיפה מעל הראש"]],
-  CLEGS=[["רגליים","סקוואטים ותרגילים על רגל אחת"],["רגליים","מכרעים"],["רגליים","שרשרת אחורית"],["רגליים","תאומים"],["רגליים","Dragon Squat"]],
-  CCORE=[["ליבה","Hollow / אנטי-אקסטנזיה"],["ליבה","תלייה"],["ליבה","L-Sit / V-Sit"],["ליבה","צד"],["ליבה","גב תחתון"],["ליבה","אנטי-רוטציה"]];
+const CPULL=[["משיכה אנכית","מתח"],["משיכה אנכית","מתח לחזה"],["משיכה אנכית","מתח יד אחת"],["משיכה אופקית","חתירה"],["משיכה אופקית","חתירה בטבעות"]],
+  CPUSH=[["דחיפה אופקית","שכיבות סמיכה"],["דחיפה אופקית","שכיבות יהלום"],["דחיפה אופקית","שכיבות ארצ'ר"],["דחיפה אופקית","שכיבות רגליים מוגבהות"],["דחיפה אופקית","פסאודו פלאנץ'"],
+    ["דחיפה אנכית","מקבילים"],["דחיפה אנכית","דיפס בטבעות"],["דחיפה אנכית","פייק פוש-אפ"],["דחיפה אנכית","שכיבות בעמידת ידיים"]],
+  CLEGS=[["רגליים","סקוואט"],["רגליים","פיסטול"],["רגליים","בולגרי"],["רגליים","מכרעים"],["רגליים","שרימפ"],["רגליים","סיסי סקוואט"],
+    ["רגליים","נורדיק"],["רגליים","גשר ישבן"],["רגליים","RDL על רגל אחת"],["רגליים","תאומים"],["רגליים","Dragon Squat"]],
+  CCORE=[["ליבה","פלאנק"],["ליבה","הולו"],["ליבה","דרגון פלאג"],["ליבה","רולאאוט בטבעות"],["ליבה","הרמות רגליים בתלייה"],["ליבה","טו-טו-בר"],
+    ["ליבה","L-Sit / V-Sit"],["ליבה","צד"],["ליבה","גב תחתון"],["ליבה","אנטי-רוטציה"]];
 const CCAT={pp:[["משיכה",CPULL],["דחיפה",CPUSH]],lc:[["רגליים",CLEGS],["ליבה",CCORE]],fb:[["משיכה",CPULL],["דחיפה",CPUSH],["רגליים",CLEGS],["ליבה",CCORE]]};
 // a station added beyond the first four: the next one of the category not on the circle yet
-const CEXTRA={pp:[["משיכה אופקית","חתירה"],["דחיפה אנכית","דחיפה מעל הראש"],["דחיפה אנכית","דיפס"],["משיכה אנכית","מתח יד אחת"]],
-  lc:[["ליבה","תלייה"],["ליבה","L-Sit / V-Sit"],["רגליים","מכרעים"],["ליבה","גב תחתון"],["רגליים","תאומים"],["ליבה","אנטי-רוטציה"]],
-  fb:[["דחיפה אנכית","מקבילים"],["ליבה","Hollow / אנטי-אקסטנזיה"],["דחיפה אנכית","דחיפה מעל הראש"],["ליבה","תלייה"],["רגליים","שרשרת אחורית"],["ליבה","L-Sit / V-Sit"]]};
+const CEXTRA={pp:[["משיכה אופקית","חתירה"],["דחיפה אנכית","פייק פוש-אפ"],["דחיפה אנכית","דיפס בטבעות"],["דחיפה אופקית","שכיבות יהלום"]],
+  lc:[["ליבה","הרמות רגליים בתלייה"],["רגליים","בולגרי"],["ליבה","פלאנק"],["רגליים","נורדיק"],["ליבה","L-Sit / V-Sit"],["רגליים","פיסטול"]],
+  fb:[["דחיפה אנכית","מקבילים"],["ליבה","פלאנק"],["דחיפה אנכית","פייק פוש-אפ"],["ליבה","הרמות רגליים בתלייה"],["רגליים","גשר ישבן"],["רגליים","בולגרי"]]};
 // the picture on a station: the exercise the station is known by
 const CEX={"מתח":"Pull-Up","מקבילים":"Parallel Bar Dip","שכיבות סמיכה":"Push-Up","L-Sit / V-Sit":"Seated Leg Lift — Compression Lift","חתירה":"Australian Row — מנח זקוף",
-  "דיפס":"Parallel Bar Dip","דחיפה מעל הראש":"Pike Push-Up","סקוואטים ותרגילים על רגל אחת":"Bodyweight Squat","Hollow / אנטי-אקסטנזיה":"Hollow Body Hold","שרשרת אחורית":"Glute Bridge","צד":"Side Plank","תלייה":"Hanging Knee Raise","מכרעים":"Reverse Lunge","מתח יד אחת":"Archer Pull-Up","תאומים":"Standing Calf Raise","Dragon Squat":"Curtsy Lunge","גב תחתון":"Superman Hold — החזקת סופרמן","אנטי-רוטציה":"Plank Shoulder Taps"};
-const cName=L=>({"צד":"פלאנק צד"})[L.l]||lnHe(L.l);   // a station name that reads on its own
+  "דיפס":"Parallel Bar Dip","דחיפה מעל הראש":"Pike Push-Up","סקוואטים ותרגילים על רגל אחת":"Bodyweight Squat","Hollow / אנטי-אקסטנזיה":"Hollow Body Hold","שרשרת אחורית":"Glute Bridge","צד":"Side Plank","תלייה":"Hanging Knee Raise","מכרעים":"Reverse Lunge","מתח יד אחת":"Archer Pull-Up","תאומים":"Standing Calf Raise","Dragon Squat":"Dragon Squat","מתח לחזה":"Chest-to-Bar Pull-Up","חתירה בטבעות":"Ring Row — גוף מקביל","שכיבות יהלום":"Diamond Push-Up","שכיבות ארצ'ר":"Archer Push-Up",
+  "שכיבות רגליים מוגבהות":"Decline Push-Up","פסאודו פלאנץ'":"Pseudo Planche Push-Up","דיפס בטבעות":"Ring Dip","פייק פוש-אפ":"Pike Push-Up","שכיבות בעמידת ידיים":"Wall Handstand Push-Up",
+  "סקוואט":"Bodyweight Squat","פיסטול":"Pistol Squat","בולגרי":"Bulgarian Split Squat","שרימפ":"Shrimp Squat","סיסי סקוואט":"Sissy Squat","נורדיק":"Nordic Curl","גשר ישבן":"Glute Bridge",
+  "RDL על רגל אחת":"Single-Leg RDL","פלאנק":"Forearm Plank","הולו":"Hollow Hold","דרגון פלאג":"Dragon Flag","רולאאוט בטבעות":"Ring Rollout — מברכיים","הרמות רגליים בתלייה":"Hanging Leg Raise","טו-טו-בר":"Toes-to-Bar","גב תחתון":"Superman Hold — החזקת סופרמן","אנטי-רוטציה":"Plank Shoulder Taps"};
+const cName=L=>({"צד":"פלאנק צד","מתח יד אחת":"מתח ארצ'ר ויד אחת","גב תחתון":"גב תחתון וסופרמן"})[L.l]||lnHe(L.l);   // a station name that reads on its own
 const CGC=["var(--ac)","#4FC3F7","#B388FF","#FFD54F","#69F0AE","#FF80AB","#FFAB40","#E0E0E0"],CGN=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ז׳","ח׳"];
 const cPre=()=>(GSTR.find(x=>x[0]===SG.str)||GSTR[0])[0];
 const cN=()=>{SG.cn=SG.cn||{};return Math.max(2,Math.min(8,SG.cn[cPre()]||4));};
