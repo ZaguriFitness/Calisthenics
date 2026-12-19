@@ -1210,6 +1210,53 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 .box.mus p{margin:4px 0 0}.box.mus em{font-style:normal;font-weight:800;color:var(--ac)}
 /* a preparation card opens the exercise (3D, how, muscles) */
 .grl.gex2{cursor:pointer;-webkit-tap-highlight-color:transparent}.grl.gex2:active{transform:scale(.97)}
+/* ================= personal training: trainees, a trainee's page, plans by category ================= */
+.pthead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}.pthead .plh{margin:0;font-size:1.9rem}
+.ptnew{font:inherit;font-weight:900;padding:12px 18px;border-radius:999px;border:0;background:var(--ac)!important;color:#111;cursor:pointer}
+.ptgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ptw{position:relative}
+.ptc{width:100%;display:grid;gap:4px;text-align:start;font:inherit;padding:18px 16px;border-radius:20px;border:1px solid var(--p3b);background:var(--bhi),var(--p3)!important;box-shadow:var(--p3s);color:var(--ink);cursor:pointer}
+.ptc b{font-size:1.15rem;font-weight:900}.ptc small{color:var(--muted);font-size:.76rem;font-weight:700}
+.ptx{position:absolute;top:8px;inset-inline-end:8px;width:24px;height:24px;padding:0!important;border-radius:50%;border:0;background:rgba(127,127,135,.18)!important;box-shadow:none!important;color:var(--muted);font-size:.7rem;cursor:pointer}
+.pphead{display:flex;align-items:center;gap:12px;margin:2px 0 12px}.pphead h2{margin:0;font-size:1.9rem;font-weight:900}
+.ppback{width:44px;height:44px;border-radius:50%;padding:0;font:inherit;font-size:1.2rem;font-weight:900;border:1px solid var(--p3b);background:var(--p3);color:var(--ink);cursor:pointer;flex:none}
+.ppseg{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
+.pps{font:inherit;font-weight:800;padding:10px 18px;border-radius:999px;border:1px solid var(--p3b);background:var(--p3);color:var(--ink);cursor:pointer;white-space:nowrap}
+.pps.on{background:var(--ac)!important;color:#111;border-color:transparent}
+.pptabs{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.ppt{font:inherit;font-weight:900;padding:11px 18px;border-radius:999px;border:1px solid var(--p3b);background:var(--p3);color:var(--ink);cursor:pointer;white-space:nowrap}
+.ppt.on{background:var(--ac)!important;color:#111;border-color:transparent}.ppt i{font-style:normal;font-size:.8rem;opacity:.7}
+.pcats{display:grid;gap:10px}
+.pcat{border-radius:20px;border:1px solid var(--p3b);background:var(--bhi),var(--p3)!important;box-shadow:var(--p3s);overflow:hidden}
+.pch{width:100%;display:flex;align-items:center;gap:10px;padding:18px 16px;font:inherit;border:0!important;background:none!important;box-shadow:none!important;color:var(--ink);cursor:pointer;text-align:start}
+.pch b{flex:1;font-size:1.15rem;font-weight:900}
+.pcn{font-weight:900;font-size:.82rem;padding:5px 12px;border-radius:999px;background:rgba(var(--acr),.16);color:var(--ac)}
+.pgo{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,135,.16);font-weight:900;transition:transform .2s}
+.pcat.open .pch .pgo{transform:rotate(-90deg)}
+.pcat .pllist{margin:0 12px 8px}
+.pcadd{display:block;width:calc(100% - 24px);margin:0 12px 14px;font:inherit;font-weight:900;padding:12px;border-radius:14px;border:1px dashed rgba(var(--acr),.6);background:transparent!important;box-shadow:none!important;color:var(--ac);cursor:pointer}
+.ppfoot{display:flex;gap:10px;margin:16px 0 6px}
+.ppfoot button{flex:1;font:inherit;font-weight:900;padding:15px 10px;border-radius:999px;cursor:pointer}
+.ppsend{border:0;background:var(--ac)!important;color:#111}
+.ppfoot .plstart{border:1px solid var(--p3b);background:var(--p3);color:var(--ink)}
+.ppfirst{display:block;width:100%;font:inherit;font-weight:900;padding:18px;border-radius:20px;border:1px dashed rgba(var(--acr),.6);background:transparent!important;color:var(--ac);cursor:pointer}
+.ppstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}
+.ppstats div{display:grid;justify-items:center;gap:2px;padding:14px 6px;border-radius:18px;border:1px solid var(--p3b);background:var(--bhi),var(--p3)!important;box-shadow:var(--p3s)}
+.ppstats b{font-size:1.6rem;font-weight:900;color:var(--ac)}.ppstats small{font-size:.72rem;color:var(--muted);font-weight:700;text-align:center}
+.pplist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pplist li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--w3);box-shadow:var(--w3s)}
+.pplist li span{color:var(--muted);font-size:.78rem}.pplist li small{color:var(--muted);font-size:.78rem}
+.ppnone{color:var(--muted);text-align:center;margin:20px 0}
+.ppl{display:grid;gap:8px}
+.ppli{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:10px;text-align:start;font:inherit;padding:10px;border-radius:16px;border:1px solid var(--p3b);background:var(--p3);color:var(--ink);cursor:pointer}
+.ppli .lthumb{width:58px;height:58px;border-radius:12px}.ppli em{font-style:normal;color:var(--ac);font-size:.78rem;font-weight:700}.ppli small{color:var(--muted);font-size:.76rem}
+.ppbk{font:inherit;font-weight:800;padding:8px 14px;border-radius:999px;border:1px solid var(--p3b);background:var(--p3);color:var(--ink);cursor:pointer;margin:0 0 6px}
+.ppst small{color:var(--muted);font-size:.68rem;font-weight:700}
+.ppst.lvl{border-color:var(--ac)!important;box-shadow:0 0 0 1px var(--ac)!important}.ppst.lvl small{color:var(--ac)}
+.ppst.has{opacity:.55}
+#plbody .pcat .pch,#plbody .pcat .pcadd,#plbody .ptw .ptx{background-image:none!important;box-shadow:none!important}
+#plbody .pcat .pcadd{background-color:rgba(var(--acr),.08)!important}
+#plbody .pcat .plrow{background:none!important}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1310,7 +1357,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261219105807";
+const BUILD="20261219220247";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3509,54 +3556,97 @@ function planClick(b){
   else plPick=-1;
   renderRail();}
 const stepByEx=ex=>{for(const L of LADS){const i=L.steps.findIndex(s=>s.ex===ex);if(i>=0)return {L,i,s:L.steps[i]};}return null;};
+// ---------- personal training: trainees -> one trainee (plans by category, details, progress) ----------
+// (group classes stay in their own tab; here each person has their own plans)
+let plIn=(()=>{try{return localStorage.getItem("cal-plan-in")==="1"}catch(e){return false}})(),plTab="plans",plCat=null;
+const plInSave=()=>{try{localStorage.setItem("cal-plan-in",plIn?"1":"")}catch(e){}};
+const PCAT=[["pull","משיכה",t=>/^משיכה/.test(t)],["push","דחיפה",t=>/^דחיפה/.test(t)],["legs","רגליים",t=>t==="רגליים"],["core","ליבה",t=>t==="ליבה"],["skill","מיומנויות",()=>true]];
+const pcatT=t=>(PCAT.find(c=>c[2](t))||PCAT[4])[0];
+const pcatOf=ex=>{const q=stepByEx(ex);return q?pcatT(q.L.t):"skill";};
+const plLog=()=>{try{return JSON.parse(localStorage.getItem("cal-plan-log")||"[]")}catch(e){return []}};
 function renderPlan(){
-  if(plWho&&!CO.trainees.some(t=>t.id===plWho))plWho="";
-  if(!plWho&&plNoMe&&CO.trainees.length)plWho=CO.trainees[0].id;
-  const nobody=!plWho&&plNoMe;
-  const mine=PL.list.filter(p=>(p.who||"")===plWho);
-  if(plOpen&&!mine.some(p=>p.id===plOpen))plOpen=null;
-  if(!plOpen&&mine.length===1)plOpen=mine[0].id;
-  const P=prog();
-  const card=p=>{const open=p.id===plOpen;
-    const rows=p.items.map((it,k)=>{const q=stepByEx(it.ex);if(!q)return "";const s=q.s;
-      return `<li class="plrow${P[it.ex]?" ok":""}"><button class="pledit" data-p="${p.id}" data-k="${k}"><span class="lthumb ill">${thumb(s)}</span>
-        <span class="pltxt"><b>${esc(s.he||s.en||s.ex)}</b><small dir="ltr">${esc(s.en||s.ex)}</small><em>${esc(plSum(it))}</em></span></button></li>`;}).join("");
-    return `<div class="plcard${open?" open":""}"><div class="plhead">
-        <input class="plname" data-p="${p.id}" value="${esc(p.name)}" aria-label="שם התוכנית (אפשר לשנות)" enterkeyhint="done" autocomplete="off">
-        <button class="pltog" data-p="${p.id}" aria-expanded="${open}"><span>${p.items.length} תרגילים</span><i>${open?"▴":"▾"}</i></button>
-        <button class="pldel" data-p="${p.id}" aria-label="מחיקת התוכנית">✕</button></div>
-      ${open?`<ol class="pllist">${rows||`<li class="plempty">עוד אין תרגילים. בוחרים תרגיל בסולמות ולוחצים "+ הוספה לתוכנית האימון".</li>`}</ol>
-        <div class="plbtns"><button class="pladdmore">+ הוספת תרגיל</button>${p.items.length?`<button class="plstart" data-p="${p.id}">▶ התחלת אימון</button>`:""}</div>`:""}</div>`;};
-  if(plRun){renderRun();return;}
-  const who=plWho?trById(plWho):null;
-  $("plbody").innerHTML=`<h2 class="plh">תוכניות אימון</h2>
-    <div class="pwho">${plNoMe?"":`<span class="pwc${plWho?"":" on"}"><button class="pw${plWho?"":" on"}" data-who="">אני</button><button class="pwx" data-rm="" aria-label="להוריד את אני">✕</button></span>`}${CO.trainees.map(t=>`<span class="pwc${plWho===t.id?" on":""}"><button class="pw${plWho===t.id?" on":""}" data-who="${esc(t.id)}">${esc(t.name)}</button><button class="pwx" data-rm="${esc(t.id)}" aria-label="למחוק את ${esc(t.name)}">✕</button></span>`).join("")}<button class="pw add" data-who="+">+ מתאמן</button></div>
-    ${nobody?"":mine.map(card).join("")}
-    ${nobody?"":plAdding?`<form id="plnewf" class="plnewf"><input id="plnewn" placeholder="שם התוכנית החדשה" autocomplete="off" aria-label="שם התוכנית החדשה" enterkeyhint="done">
-      <div><button class="plok">יצירה</button><button type="button" class="plnewx">ביטול</button></div></form>`
-      :`<button class="plplus" aria-label="תוכנית חדשה">+</button>`}`;
-  if(plAdding){const i=$("plnewn");if(i)i.focus();}
-  // keep the selected person's chip in view (centred in the row), instead of the row jumping back to its start
-  {const row=document.querySelector("#plbody .pwho"),on=row&&row.querySelector(".pw.on");
-   if(row&&on){const r=row.getBoundingClientRect(),c=on.getBoundingClientRect();row.scrollLeft+=(c.left+c.width/2)-(r.left+r.width/2);}}
-  // the selected trainee's details (levels on each ladder, notes) under their plans; backup at the bottom
-  $("trwrap").hidden=!plWho;renderTr();}
+  if(plWho&&!CO.trainees.some(t=>t.id===plWho)){plWho="";plIn=false;}
+  if(plIn&&!plWho&&plNoMe)plIn=false;
+  if(plRun){$("trwrap").hidden=true;document.querySelector(".plbk").hidden=true;renderRun();return;}
+  document.querySelector(".plbk").hidden=plIn;
+  if(!plIn){$("trwrap").hidden=true;
+    const people=[...(plNoMe?[]:[{id:"",name:"אני"}]),...CO.trainees];
+    const nplans=id=>PL.list.filter(p=>(p.who||"")===id).length;
+    $("plbody").innerHTML=`<div class="pthead"><h2 class="plh">מתאמנים</h2><button class="ptnew" data-who="+">+ מתאמן חדש</button></div>
+      ${people.length?`<div class="ptgrid">${people.map(t=>{const n=nplans(t.id);
+        return `<div class="ptw"><button class="ptc" data-go="${esc(t.id)}"><b>${esc(t.name)}</b><small>${n?`${n} ${n===1?"תוכנית":"תוכניות"}`:"אין תוכנית עדיין"}${t.grp?" · קבוצה":""}</small></button><button class="ptx" data-rm="${esc(t.id)}" aria-label="מחיקת ${esc(t.name)}">✕</button></div>`;}).join("")}</div>`:""}`;
+    return;}
+  const who=plWho?trById(plWho):null,name=who?who.name:"אני",mine=PL.list.filter(p=>(p.who||"")===plWho);
+  if(plOpen&&!mine.some(p=>p.id===plOpen))plOpen=null;if(!plOpen&&mine.length)plOpen=mine[0].id;
+  const p=mine.find(x=>x.id===plOpen);
+  const tabs=[["plans","תוכניות"],...(who?[["det","פרטים"]]:[]),["prog","התקדמות"]];if(!tabs.some(x=>x[0]===plTab))plTab="plans";
+  let body="";
+  if(plTab==="plans"){
+    body=`<div class="pptabs">${mine.map(q=>`<button class="ppt${q.id===plOpen?" on":""}" data-pl="${q.id}">${esc(q.name)}${q.id===plOpen?` <i aria-hidden="true">✎</i>`:""}</button>`).join("")}<button class="ppt ppadd" data-pl="+">+ תוכנית</button></div>`;
+    if(p){const by={};p.items.forEach((it,k)=>{const c=pcatOf(it.ex);(by[c]=by[c]||[]).push(k);});
+      body+=`<div class="pcats">${PCAT.map(([id,he])=>{const ks=by[id]||[],open=plCat===id;
+        return `<div class="pcat${open?" open":""}"><button class="pch" data-cat="${id}"><b>${he}</b>${ks.length?`<span class="pcn">${ks.length} ${ks.length===1?"תרגיל":"תרגילים"}</span>`:""}<i class="pgo" aria-hidden="true">‹</i></button>
+          ${open?`<ol class="pllist">${ks.map(k=>{const it=p.items[k],q=stepByEx(it.ex);if(!q)return "";const s=q.s;
+            return `<li class="plrow"><button class="pledit" data-p="${p.id}" data-k="${k}"><span class="lthumb ill">${thumb(s)}</span><span class="pltxt"><b>${esc(s.he||s.en||s.ex)}</b><small dir="ltr">${esc(s.en||s.ex)}</small><em>${esc(plSum(it))}</em></span></button></li>`;}).join("")}</ol>
+            <button class="pcadd" data-cat="${id}">+ הוספת תרגיל</button>`:""}</div>`;}).join("")}</div>
+        <div class="ppfoot"><button class="ppsend" data-p="${p.id}">שליחת התוכנית</button>${p.items.length?`<button class="plstart" data-p="${p.id}">▶ התחלת אימון</button>`:""}</div>`;}
+    else body+=`<button class="ppfirst" data-pl="+">+ תוכנית ראשונה ל${esc(name)}</button>`;}
+  else if(plTab==="prog"){
+    const runs=plLog().filter(x=>(x.who||"")===plWho).slice().reverse();
+    const ups=who?CO.log.flatMap(g=>(g.ch||[]).filter(c=>c.id===who.id).map(c=>({...c,d:g.d}))).reverse():[];
+    const grp=who?CO.log.filter(g=>(g.who||[]).includes(who.id)).length:0;
+    body=`<div class="ppstats"><div><b>${runs.length}</b><small>אימונים אישיים</small></div><div><b>${grp}</b><small>שיעורים קבוצתיים</small></div><div><b>${ups.length}</b><small>עליות שלב</small></div></div>
+      ${ups.length?`<h3 class="pmt">עליות שלב</h3><ul class="pplist">${ups.slice(0,30).map(h=>{const L=LAD(h.k);return `<li><span>${fmtDate(h.d)}</span><b>${esc(L?lnHe(L.l):"")}: ${esc(exByKey(h.k,h.to))}</b></li>`;}).join("")}</ul>`:""}
+      ${runs.length?`<h3 class="pmt">אימונים אחרונים</h3><ul class="pplist">${runs.slice(0,30).map(r=>`<li><span>${fmtDate(r.d)}</span><b>${esc(r.p)}</b><small>${r.sets} סטים</small></li>`).join("")}</ul>`:""}
+      ${!runs.length&&!ups.length?`<p class="ppnone">עוד אין אימונים שמורים.</p>`:""}`;}
+  $("plbody").innerHTML=`<div class="pphead"><button class="ppback" data-back="1" aria-label="חזרה לרשימת המתאמנים">→</button><h2>${esc(name)}</h2></div>
+    <div class="ppseg">${tabs.map(([k,h])=>`<button class="pps${plTab===k?" on":""}" data-tab="${k}">${h}</button>`).join("")}</div>${body}`;
+  $("trwrap").hidden=!(who&&plTab==="det");if(who&&plTab==="det")renderTr();}
+// adding an exercise from inside the plan: the category's ladders, then the steps (the trainee's own level marked)
+function plPicker(cat,ladKey){const p=PL.list.find(x=>x.id===plOpen);if(!p)return;const who=plWho?trById(plWho):null;
+  const Ls=LADS.filter(L=>!L.virt&&L.ci===0&&pcatT(L.t)===cat),he=(PCAT.find(c=>c[0]===cat)||[])[1];
+  let h;
+  if(!ladKey){h=`<p class="mcap">${esc(p.name)} · ${he}</p><h3 class="mtitle">הוספת תרגיל</h3><div class="ppl">${Ls.map(L=>{const i=who?lvIdx(who,L.key):-1,s=L.steps[Math.max(0,i)];
+      return `<button class="ppli" data-lad="${esc(L.key)}"><span class="lthumb ill">${thumb(s)}</span><span class="pltxt"><b>${esc(lnHe(L.l))}</b>${i>=0?`<em>הרמה של ${esc(who.name)}: ${esc(s.he||s.en)}</em>`:`<small>${L.steps.length} שלבים</small>`}</span><i class="pgo" aria-hidden="true">‹</i></button>`;}).join("")}</div>`;}
+  else{const L=LAD(ladKey),i=who?lvIdx(who,L.key):-1;
+    h=`<p class="mcap">${esc(p.name)} · ${he}</p><button class="ppbk" data-cat="${cat}">→ כל התרגילים</button><h3 class="mtitle">${esc(lnHe(L.l))}</h3>
+      <div class="cpk">${L.steps.map((s,k)=>`<button class="cpo ppst${k===i?" lvl":""}${plHas(p,s.ex)?" has":""}" data-addex="${esc(s.ex)}"><span class="cimg">${thumb(s)}</span><b>${esc(s.he||s.en||s.ex)}</b><small>רמה ${esc(s.lvn)}${k===i?" · הרמה שלו":""}${plHas(p,s.ex)?" · בתוכנית":""}</small></button>`).join("")}</div>`;}
+  $("mbody").innerHTML=h;modalIn();document.body.classList.add("noscroll");
+  $("mbody").dataset.ppcat=cat;}
+$("mbody").addEventListener("click",e=>{const b=e.target.closest("[data-lad],[data-addex],.ppbk");if(!b||$("mbody").dataset.ppcat==null)return;e.stopPropagation();
+  const cat=$("mbody").dataset.ppcat;
+  if(b.classList.contains("ppbk")){plPicker(cat);return;}
+  if(b.dataset.lad){plPicker(cat,b.dataset.lad);return;}
+  const p=PL.list.find(x=>x.id===plOpen);if(!p)return;const ex=b.dataset.addex;
+  if(!plHas(p,ex)){p.items.push(plDefault(ex));plSave();}delete $("mbody").dataset.ppcat;closeCard();plCat=cat;renderPlan();planToast("נוסף לתוכנית");},true);
+// the plan as text: shared to WhatsApp / messages, or copied
+function plText(p){const who=p.who?trById(p.who):null;
+  return `${p.name}${who?` · ${who.name}`:""}\n\n`+PCAT.map(([id,he])=>{const its=p.items.filter(it=>pcatOf(it.ex)===id);if(!its.length)return "";
+    return `${he}:\n`+its.map(it=>{const q=stepByEx(it.ex),s=q&&q.s;return `• ${s?(s.he||s.en||s.ex):it.ex} — ${plSum(it)}`;}).join("\n");}).filter(Boolean).join("\n\n");}
+async function plSend(p){const t=plText(p),who=p.who?trById(p.who):null,ph=who&&who.phone?waOf(who.phone):"";
+  if(navigator.share){try{await navigator.share({text:t});return;}catch(e){if(e&&e.name==="AbortError")return;}}
+  if(ph){window.open(`https://wa.me/${ph}?text=${encodeURIComponent(t)}`,"_blank");return;}
+  try{await navigator.clipboard.writeText(t);planToast("התוכנית הועתקה");}catch(e){prompt("להעתקה:",t);}}
 $("plbody").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=PL.list.find(q=>q.id===b.dataset.p);
+  if(b.closest(".plrun")){runClick(b);return;}
   if(b.dataset.rm!=null){plRemove(b.dataset.rm);return;}
-  if(b.dataset.who!=null){if(b.dataset.who==="+"){const n=(prompt("שם המתאמן החדש")||"").trim();if(!n)return;const t={id:uid(),name:n,note:"",lv:{},grp:false};CO.trainees.push(t);csave();plWho=t.id;}
-    else plWho=b.dataset.who;plWhoSave();plOpen=null;plAdding=false;renderPlan();vfx($("plbody"),"u");return;}
-  if(b.classList.contains("pltog")){plOpen=plOpen===p.id?null:p.id;}
-  else if(b.classList.contains("plplus")){plAdding=true;renderPlan();return;}
-  else if(b.classList.contains("plnewx")){plAdding=false;renderPlan();return;}
-  else if(p&&b.classList.contains("pledit")){plEdit(p,+b.dataset.k);return;}
-  else if(p&&b.classList.contains("plstart")){plRun={p:p.id,done:{}};runSave();renderPlan();vfx($("plbody"),"f");window.scrollTo(0,0);return;}
-  else if(b.closest(".plrun")){runClick(b);return;}
-  else if(b.classList.contains("pladdmore")){lv.v="home";show("lib");planToast("בוחרים תרגיל ולוחצים + הוספה לתוכנית האימון");return;}
-  else if(p&&b.classList.contains("pldel")){if(!confirm(`למחוק את "${p.name}"?`))return;PL.list=PL.list.filter(q=>q!==p);}
-  else if(p&&(b.classList.contains("plup")||b.classList.contains("pldn"))){const k=+b.dataset.k,j=k+(b.classList.contains("plup")?-1:1);[p.items[k],p.items[j]]=[p.items[j],p.items[k]];}
-  else if(p&&b.classList.contains("plx")){p.items.splice(+b.dataset.k,1);}
-  else return;
-  plSave();renderPlan();};
+  if(b.dataset.who==="+"){const n=(prompt("שם המתאמן החדש")||"").trim();if(!n)return;const t={id:uid(),name:n,note:"",lv:{},grp:false};CO.trainees.push(t);csave();
+    plWho=t.id;plWhoSave();plIn=true;plInSave();plTab="plans";plOpen=null;plCat=null;renderPlan();vfx($("plbody"),"f");window.scrollTo(0,0);return;}
+  if(b.dataset.go!=null){plWho=b.dataset.go;plWhoSave();plIn=true;plInSave();plTab="plans";plOpen=null;plCat=null;renderPlan();vfx($("plbody"),"f");window.scrollTo(0,0);return;}
+  if(b.dataset.back){plIn=false;plInSave();renderPlan();vfx($("plbody"),"b");window.scrollTo(0,0);return;}
+  if(b.dataset.tab){plTab=b.dataset.tab;renderPlan();return;}
+  if(b.dataset.pl){if(b.dataset.pl==="+"){const n=prompt("שם התוכנית",`תוכנית ${PL.list.filter(q=>(q.who||"")===plWho).length+1}`);if(n===null)return;
+      const q=plNew(n.trim()||"תוכנית",plWho);plOpen=q.id;plCat=null;renderPlan();return;}
+    const q=PL.list.find(x=>x.id===b.dataset.pl);if(!q)return;
+    if(q.id===plOpen){const n=prompt(`שם התוכנית (ריק = מחיקת התוכנית)`,q.name);if(n===null)return;
+      if(!n.trim()){if(!confirm(`למחוק את "${q.name}"?`))return;PL.list=PL.list.filter(x=>x!==q);plOpen=null;}else q.name=n.trim();plSave();}
+    else{plOpen=q.id;plCat=null;}
+    renderPlan();return;}
+  if(b.dataset.cat&&b.classList.contains("pch")){plCat=plCat===b.dataset.cat?null:b.dataset.cat;renderPlan();return;}
+  if(b.dataset.cat&&b.classList.contains("pcadd")){plPicker(b.dataset.cat);return;}
+  if(p&&b.classList.contains("pledit")){plEdit(p,+b.dataset.k);return;}
+  if(p&&b.classList.contains("ppsend")){plSend(p);return;}
+  if(p&&b.classList.contains("plstart")){plRun={p:p.id,done:{}};runSave();renderPlan();vfx($("plbody"),"f");window.scrollTo(0,0);return;}};
 $("plbody").onsubmit=e=>{e.preventDefault();const n=$("plnewn").value.trim();const p=plNew(n||("תוכנית "+(PL.list.length+1)));plOpen=p.id;plAdding=false;renderPlan();};
 // renaming: the plan's name is an input; it is saved when the field is left (or Enter)
 $("plbody").addEventListener("change",e=>{const i=e.target.closest(".plname");if(!i)return;const p=PL.list.find(q=>q.id===i.dataset.p);
@@ -3609,7 +3699,7 @@ function runClick(b){const p=PL.list.find(q=>q.id===plRun.p);
   if(b.classList.contains("prset")){const key=b.dataset.k+"_"+b.dataset.i;if(plRun.done[key])delete plRun.done[key];else plRun.done[key]=1;runSave();renderRun();return;}
   if(b.classList.contains("prgo")){const q=stepByEx(p.items[+b.dataset.k].ex);if(q)openStep(q.L.key,q.i);return;}
   if(b.classList.contains("prend")){const n=Object.keys(plRun.done).length;
-    try{const L=JSON.parse(localStorage.getItem("cal-plan-log")||"[]");L.push({d:new Date().toISOString(),p:p.name,sets:n});localStorage.setItem("cal-plan-log",JSON.stringify(L.slice(-200)));}catch(e){}
+    try{const L=JSON.parse(localStorage.getItem("cal-plan-log")||"[]");L.push({d:new Date().toISOString(),p:p.name,sets:n,who:p.who||""});localStorage.setItem("cal-plan-log",JSON.stringify(L.slice(-200)));}catch(e){}
     plRun=null;runSave();renderPlan();vfx($("plbody"),"b");planToast("האימון נשמר 💪");return;}
   if(b.classList.contains("prquit")){if(!confirm("לצאת מהאימון בלי לשמור?"))return;plRun=null;runSave();renderPlan();vfx($("plbody"),"b");}}
 // tapping the app title (logo + "Calisthenics") goes straight back to the home wheel, from anywhere
@@ -4107,6 +4197,8 @@ function closeCard(){cFrom=null;const y=openEx.y;openEx.y=null;if(y!=null)reques
 const modalIn=()=>{clearTimeout(closeCard.t);const m=$("modal");m.classList.remove("out");m.hidden=false;};
 // back from an exercise opened in the station list returns to that list
 var cFrom=null;
+// the sheet window belongs to every screen (exercise info, station lists, the plan's exercise picker), not only the group class
+document.body.appendChild($("modal"));
 $("mback").onclick=()=>{if(cFrom!=null){const i=cFrom;cFrom=null;if(typeof TD!=="undefined")TD.stop();cPick(i);return;}closeCard();};
 $("modal").onclick=e=>{if(e.target===$("modal"))closeCard();};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCard();});
