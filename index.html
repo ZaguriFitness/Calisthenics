@@ -1265,6 +1265,13 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 #plbody .psw.open .pledit{transform:translateX(-88px)}
 #plbody .psw:not(.open):not(.drag) .psdel{opacity:0;pointer-events:none}
 #plbody .psw .psdel{transition:opacity .15s}
+/* "i" on an exercise of a plan: how it is done */
+#plbody .psw .pli{position:absolute;z-index:3;top:8px;left:8px;width:28px;height:28px;margin-top:0;padding:0!important;border-radius:50%;
+  font:italic 900 .9rem/1 Georgia,serif;display:grid;place-items:center;border:1px solid var(--p3b);background:var(--p3)!important;color:var(--ac);cursor:pointer;
+  transform:translateX(var(--sx,0));transition:transform .22s ease}
+#plbody .psw.drag .pli{transition:none}#plbody .psw.open .pli{transform:translateX(-88px)}
+#plbody .psw .pledit{padding-left:44px!important}
+#plbody .psw .pli{box-shadow:0 2px 6px rgba(0,0,0,.35)!important;background-image:none!important}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1365,7 +1372,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261219234119";
+const BUILD="20261219234306";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3595,7 +3602,7 @@ function renderPlan(){
       body+=`<div class="pcats">${PCAT.map(([id,he])=>{const ks=by[id]||[],open=plCat===id;
         return `<div class="pcat${open?" open":""}"><button class="pch" data-cat="${id}"><b>${he}</b>${ks.length?`<span class="pcn">${ks.length} ${ks.length===1?"תרגיל":"תרגילים"}</span>`:""}<i class="pgo" aria-hidden="true">‹</i></button>
           ${open?`<ol class="pllist">${ks.map(k=>{const it=p.items[k],q=stepByEx(it.ex);if(!q)return "";const s=q.s;
-            return `<li class="plrow psw" data-noswipe><button class="psdel" data-p="${p.id}" data-k="${k}" tabindex="-1">מחיקה</button><button class="pledit" data-p="${p.id}" data-k="${k}"><span class="lthumb ill">${thumb(s)}</span><span class="pltxt"><b>${esc(s.he||s.en||s.ex)}</b><small dir="ltr">${esc(s.en||s.ex)}</small><em>${esc(plSum(it))}</em></span></button></li>`;}).join("")}</ol>
+            return `<li class="plrow psw" data-noswipe><button class="psdel" data-p="${p.id}" data-k="${k}" tabindex="-1">מחיקה</button><button class="pli" data-plinfo="${esc(q.L.key)}|${q.i}" aria-label="על התרגיל">i</button><button class="pledit" data-p="${p.id}" data-k="${k}"><span class="lthumb ill">${thumb(s)}</span><span class="pltxt"><b>${esc(s.he||s.en||s.ex)}</b><small dir="ltr">${esc(s.en||s.ex)}</small><em>${esc(plSum(it))}</em></span></button></li>`;}).join("")}</ol>
             <button class="pcadd" data-cat="${id}">+ הוספת תרגיל</button>`:""}</div>`;}).join("")}</div>
         <div class="ppfoot"><button class="ppsend" data-p="${p.id}">שליחת התוכנית</button>${p.items.length?`<button class="plstart" data-p="${p.id}">▶ התחלת אימון</button>`:""}</div>`;}
     else body+=`<button class="ppfirst" data-pl="+">+ תוכנית ראשונה ל${esc(name)}</button>`;}
@@ -3618,9 +3625,9 @@ function plPicker(cat,ladKey){const p=PL.list.find(x=>x.id===plOpen);if(!p)retur
       return `<button class="ppli" data-lad="${esc(L.key)}"><span class="lthumb ill">${thumb(s)}</span><span class="pltxt"><b>${esc(lnHe(L.l))}</b>${i>=0?`<em>הרמה של ${esc(who.name)}: ${esc(s.he||s.en)}</em>`:`<small>${L.steps.length} שלבים</small>`}</span><i class="pgo" aria-hidden="true">‹</i></button>`;}).join("")}</div>`;}
   else{const L=LAD(ladKey),i=who?lvIdx(who,L.key):-1;
     h=`<p class="mcap">${esc(p.name)} · ${he}</p><button class="ppbk" data-cat="${cat}">→ כל התרגילים</button><h3 class="mtitle">${esc(lnHe(L.l))}</h3>
-      <div class="cpk">${L.steps.map((s,k)=>`<button class="cpo ppst${k===i?" lvl":""}${plHas(p,s.ex)?" has":""}" data-addex="${esc(s.ex)}"><span class="cimg">${thumb(s)}</span><b>${esc(s.he||s.en||s.ex)}</b><small>רמה ${esc(s.lvn)}${k===i?" · הרמה שלו":""}${plHas(p,s.ex)?" · בתוכנית":""}</small></button>`).join("")}</div>`;}
+      <div class="cpk">${L.steps.map((s,k)=>`<div class="cpw"><button class="cpo ppst${k===i?" lvl":""}${plHas(p,s.ex)?" has":""}" data-addex="${esc(s.ex)}"><span class="cimg">${thumb(s)}</span><b>${esc(s.he||s.en||s.ex)}</b><small>רמה ${esc(s.lvn)}${k===i?" · הרמה שלו":""}${plHas(p,s.ex)?" · בתוכנית":""}</small></button><button class="cpi" data-cinfo="${esc(L.key)}|${k}" aria-label="על התרגיל">i</button></div>`).join("")}</div>`;}
   $("mbody").innerHTML=h;modalIn();document.body.classList.add("noscroll");
-  $("mbody").dataset.ppcat=cat;}
+  $("mbody").dataset.ppcat=cat;$("mbody").dataset.pplad=ladKey||"";}
 $("mbody").addEventListener("click",e=>{const b=e.target.closest("[data-lad],[data-addex],.ppbk");if(!b||$("mbody").dataset.ppcat==null)return;e.stopPropagation();
   const cat=$("mbody").dataset.ppcat;
   if(b.classList.contains("ppbk")){plPicker(cat);return;}
@@ -3662,6 +3669,7 @@ $("plbody").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=
     renderPlan();return;}
   if(b.dataset.cat&&b.classList.contains("pch")){plCat=plCat===b.dataset.cat?null:b.dataset.cat;renderPlan();return;}
   if(b.dataset.cat&&b.classList.contains("pcadd")){plPicker(b.dataset.cat);return;}
+  if(b.dataset.plinfo){const [k,x]=b.dataset.plinfo.split("|");openEx(k,+x);return;}
   if(p&&b.classList.contains("psdel")){p.items.splice(+b.dataset.k,1);plSave();renderPlan();planToast("התרגיל נמחק");return;}
   if(p&&b.classList.contains("pledit")){if(pswNoTap)return;const o=document.querySelector("#plbody .psw.open");if(o){o.classList.remove("open");return;}plEdit(p,+b.dataset.k);return;}
   if(p&&b.classList.contains("ppsend")){plSend(p);return;}
@@ -4218,7 +4226,7 @@ const modalIn=()=>{clearTimeout(closeCard.t);const m=$("modal");m.classList.remo
 var cFrom=null;
 // the sheet window belongs to every screen (exercise info, station lists, the plan's exercise picker), not only the group class
 document.body.appendChild($("modal"));
-$("mback").onclick=()=>{if(cFrom!=null){const i=cFrom;cFrom=null;if(typeof TD!=="undefined")TD.stop();cPick(i);return;}closeCard();};
+$("mback").onclick=()=>{if(cFrom!=null){const i=cFrom;cFrom=null;if(typeof TD!=="undefined")TD.stop();if(typeof i==="function")i();else cPick(i);return;}closeCard();};
 $("modal").onclick=e=>{if(e.target===$("modal"))closeCard();};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCard();});
 function storyHtml(p,S){
@@ -4596,7 +4604,7 @@ function cCmd(k){const c=cCfg();SG.cn=SG.cn||{};
   sgSave();const y=window.scrollY;renderSes();window.scrollTo(0,y);}
 // tapping a station: pick another exercise (or take the station out)
 var cPickI=null;
-function cPick(i){cPickI=i;cFrom=null;const cur=LAD(gK(cSt()[i])),S=cN();
+function cPick(i){cPickI=i;cFrom=null;delete $("mbody").dataset.ppcat;const cur=LAD(gK(cSt()[i])),S=cN();
   const cs=cur&&cRepStep(cur);
   const h=`<p class="mcap">תחנה ${i+1}</p>
     ${cs?`<div class="ccur"><span class="cimg">${thumb(cs)}</span><span class="ccn"><small>בתחנה עכשיו</small><b>${esc(cName(cur))}</b></span>
@@ -4647,7 +4655,8 @@ $("mbody").addEventListener("pointerup",ctUp);$("mbody").addEventListener("point
 // "about the exercise": its 3D view, how it is done, the muscles it works, cues and common mistakes
 $("sbody").addEventListener("click",e=>{const b=e.target.closest(".grl[data-cinfo]");if(!b)return;const [k,x]=b.dataset.cinfo.split("|");openEx(k,+x);});
 $("mbody").addEventListener("click",e=>{const b=e.target.closest("[data-cinfo]");if(!b)return;e.stopPropagation();
-  const [k,x]=b.dataset.cinfo.split("|"),from=cPickI;openEx(k,+x);cFrom=from;},true);
+  const mb=$("mbody"),pc=mb.dataset.ppcat,pl=mb.dataset.pplad,[k,x]=b.dataset.cinfo.split("|"),from=pc!=null?(()=>plPicker(pc,pl||undefined)):cPickI;
+  openEx(k,+x);cFrom=from;},true);
 $("mbody").addEventListener("click",e=>{const b=e.target.closest("[data-ct]");if(!b)return;const v=b.dataset.ct;
   if(v==="ok"){closeCard();return;}
   const k=v[0],c=cCfg(),cur=k==="w"?c.W:c.R;let n=v[1]==="="?+v.slice(2):cur+(+v.slice(2));
