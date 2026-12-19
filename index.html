@@ -1257,6 +1257,14 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 #plbody .pcat .pch,#plbody .pcat .pcadd,#plbody .ptw .ptx{background-image:none!important;box-shadow:none!important}
 #plbody .pcat .pcadd{background-color:rgba(var(--acr),.08)!important}
 #plbody .pcat .plrow{background:none!important}
+/* swipe to delete an exercise in a plan */
+#plbody .psw{position:relative;overflow:hidden;border-radius:16px}
+#plbody .psw .psdel{position:absolute;top:0;bottom:0;right:0;width:88px;border:0;border-radius:0 16px 16px 0;background:#E5484D!important;background-image:none!important;box-shadow:none!important;color:#fff;font:inherit;font-weight:900;cursor:pointer;padding:0}
+#plbody .psw .pledit{position:relative;z-index:1;transform:translateX(var(--sx,0));transition:transform .22s ease}
+#plbody .psw.drag .pledit{transition:none}
+#plbody .psw.open .pledit{transform:translateX(-88px)}
+#plbody .psw:not(.open):not(.drag) .psdel{opacity:0;pointer-events:none}
+#plbody .psw .psdel{transition:opacity .15s}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1357,7 +1365,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261219220247";
+const BUILD="20261219234119";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3587,7 +3595,7 @@ function renderPlan(){
       body+=`<div class="pcats">${PCAT.map(([id,he])=>{const ks=by[id]||[],open=plCat===id;
         return `<div class="pcat${open?" open":""}"><button class="pch" data-cat="${id}"><b>${he}</b>${ks.length?`<span class="pcn">${ks.length} ${ks.length===1?"תרגיל":"תרגילים"}</span>`:""}<i class="pgo" aria-hidden="true">‹</i></button>
           ${open?`<ol class="pllist">${ks.map(k=>{const it=p.items[k],q=stepByEx(it.ex);if(!q)return "";const s=q.s;
-            return `<li class="plrow"><button class="pledit" data-p="${p.id}" data-k="${k}"><span class="lthumb ill">${thumb(s)}</span><span class="pltxt"><b>${esc(s.he||s.en||s.ex)}</b><small dir="ltr">${esc(s.en||s.ex)}</small><em>${esc(plSum(it))}</em></span></button></li>`;}).join("")}</ol>
+            return `<li class="plrow psw" data-noswipe><button class="psdel" data-p="${p.id}" data-k="${k}" tabindex="-1">מחיקה</button><button class="pledit" data-p="${p.id}" data-k="${k}"><span class="lthumb ill">${thumb(s)}</span><span class="pltxt"><b>${esc(s.he||s.en||s.ex)}</b><small dir="ltr">${esc(s.en||s.ex)}</small><em>${esc(plSum(it))}</em></span></button></li>`;}).join("")}</ol>
             <button class="pcadd" data-cat="${id}">+ הוספת תרגיל</button>`:""}</div>`;}).join("")}</div>
         <div class="ppfoot"><button class="ppsend" data-p="${p.id}">שליחת התוכנית</button>${p.items.length?`<button class="plstart" data-p="${p.id}">▶ התחלת אימון</button>`:""}</div>`;}
     else body+=`<button class="ppfirst" data-pl="+">+ תוכנית ראשונה ל${esc(name)}</button>`;}
@@ -3619,6 +3627,16 @@ $("mbody").addEventListener("click",e=>{const b=e.target.closest("[data-lad],[da
   if(b.dataset.lad){plPicker(cat,b.dataset.lad);return;}
   const p=PL.list.find(x=>x.id===plOpen);if(!p)return;const ex=b.dataset.addex;
   if(!plHas(p,ex)){p.items.push(plDefault(ex));plSave();}delete $("mbody").dataset.ppcat;closeCard();plCat=cat;renderPlan();planToast("נוסף לתוכנית");},true);
+// swipe an exercise of a plan from right to left: a delete button shows on its right; swipe back or tap to close
+let pswD=null,pswNoTap=false;
+$("plbody").addEventListener("touchstart",e=>{const r=e.target.closest(".psw");document.querySelectorAll("#plbody .psw.open").forEach(x=>{if(x!==r)x.classList.remove("open");});
+  if(!r||e.touches.length!==1)return;const t=e.touches[0];pswD={r,x:t.clientX,y:t.clientY,open:r.classList.contains("open"),dx:0,h:null};},{passive:true});
+$("plbody").addEventListener("touchmove",e=>{const d=pswD;if(!d)return;const t=e.touches[0],dx=t.clientX-d.x,dy=t.clientY-d.y;
+  if(d.h==null){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;d.h=Math.abs(dx)>Math.abs(dy);if(d.h)d.r.classList.add("drag");}
+  if(!d.h)return;e.preventDefault();const base=d.open?-88:0,x=Math.max(-120,Math.min(0,base+dx));d.dx=dx;d.r.style.setProperty("--sx",x+"px");},{passive:false});
+const pswEnd=()=>{const d=pswD;pswD=null;if(!d||!d.h)return;d.r.classList.remove("drag");d.r.style.removeProperty("--sx");
+  const x=(d.open?-88:0)+d.dx;d.r.classList.toggle("open",x<-44);pswNoTap=true;setTimeout(()=>pswNoTap=false,350);};
+$("plbody").addEventListener("touchend",pswEnd);$("plbody").addEventListener("touchcancel",pswEnd);
 // the plan as text: shared to WhatsApp / messages, or copied
 function plText(p){const who=p.who?trById(p.who):null;
   return `${p.name}${who?` · ${who.name}`:""}\n\n`+PCAT.map(([id,he])=>{const its=p.items.filter(it=>pcatOf(it.ex)===id);if(!its.length)return "";
@@ -3644,7 +3662,8 @@ $("plbody").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=
     renderPlan();return;}
   if(b.dataset.cat&&b.classList.contains("pch")){plCat=plCat===b.dataset.cat?null:b.dataset.cat;renderPlan();return;}
   if(b.dataset.cat&&b.classList.contains("pcadd")){plPicker(b.dataset.cat);return;}
-  if(p&&b.classList.contains("pledit")){plEdit(p,+b.dataset.k);return;}
+  if(p&&b.classList.contains("psdel")){p.items.splice(+b.dataset.k,1);plSave();renderPlan();planToast("התרגיל נמחק");return;}
+  if(p&&b.classList.contains("pledit")){if(pswNoTap)return;const o=document.querySelector("#plbody .psw.open");if(o){o.classList.remove("open");return;}plEdit(p,+b.dataset.k);return;}
   if(p&&b.classList.contains("ppsend")){plSend(p);return;}
   if(p&&b.classList.contains("plstart")){plRun={p:p.id,done:{}};runSave();renderPlan();vfx($("plbody"),"f");window.scrollTo(0,0);return;}};
 $("plbody").onsubmit=e=>{e.preventDefault();const n=$("plnewn").value.trim();const p=plNew(n||("תוכנית "+(PL.list.length+1)));plOpen=p.id;plAdding=false;renderPlan();};
