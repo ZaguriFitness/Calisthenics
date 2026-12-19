@@ -1196,6 +1196,17 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 .grl .grt{display:grid;gap:2px}.grl .grt b{font-weight:900;font-size:.95rem}.grl .grt small{color:var(--muted);font-size:.74rem;line-height:1.35}.grl .grt em{font-style:normal;font-weight:800;font-size:.78rem;color:var(--ac)}
 /* a closed block shows only its header, whatever styles its contents carry */
 #sbody .gblk:not(.gopen)>:not(.gbh){display:none!important}
+/* station sheet: the exercise on the station now, and an "i" on every option to read about it */
+.ccur{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;padding:10px;margin:2px 0 12px;border-radius:18px;background:var(--bhi),var(--p3)!important;border:1px solid var(--p3b);box-shadow:var(--p3s)}
+.ccur .cimg{width:56px;height:56px;border-radius:50%;overflow:hidden;display:block;background:#050505}
+.ccur .cimg img{width:100%;height:100%;object-fit:cover;display:block}
+.ccur .ccn{display:grid}.ccur .ccn small{color:var(--muted);font-size:.72rem;font-weight:700}.ccur .ccn b{font-weight:900}
+.cinfo{font:inherit;font-weight:900;padding:10px 14px;border-radius:999px;border:0;background:var(--ac)!important;color:#111;cursor:pointer;white-space:nowrap}
+.cpw{position:relative}
+.cpw .cpo{width:100%}
+.cpi{position:absolute;top:6px;inset-inline-start:6px;width:26px;height:26px;border-radius:50%;padding:0!important;font:italic 900 .85rem/1 Georgia,serif;display:grid;place-items:center;
+  border:1px solid var(--p3b);background:var(--p3);color:var(--ac);cursor:pointer;z-index:2}
+.box.mus p{margin:4px 0 0}.box.mus em{font-style:normal;font-weight:800;color:var(--ac)}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1296,7 +1307,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261218120238";
+const BUILD="20261219100151";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4030,6 +4041,7 @@ function openEx(k,i){const L=LAD(k),st=L&&L.steps[i];if(!st)return;const ring=L.
     <h3 class="mtitle">${st.he?`<bdi>${esc(st.he)}</bdi> | `:""}<bdi>${esc(exName(st))}</bdi>${st.ring?RTAG:""}</h3>
     ${ILLV.has(st.ex,ring)?`<div class="td"><div class="tdbar"><span class="tdmsg">טוען תלת-ממד…</span><button class="tdplay" hidden>⏸ עצירה</button></div></div>`:""}
     <p class="how">${esc(st.how)}</p>
+    ${st.prim||st.sec?`<div class="box mus"><b>שרירים עובדים</b>${st.prim?`<p><em>עיקריים:</em> ${esc(st.prim)}</p>`:""}${st.sec?`<p><em>משניים:</em> ${esc(st.sec)}</p>`:""}</div>`:""}
     <div class="box pass"><b>מתי עוברים לשלב הבא</b>${esc(st.pass)}</div>
     <div class="grid2"><div class="box"><b>אם קשה מדי</b>${esc(st.assist)}</div><div class="box"><b>ציוד</b>${esc(st.equip)}</div>
       <div class="box"><b>דגשים</b>${esc(st.cues)}</div><div class="box"><b>טעויות נפוצות</b>${esc(st.mist)}</div></div>`;
@@ -4056,11 +4068,13 @@ $("thmodal").onclick=e=>{if(e.target.id==="thmodal"){thClose();return;}const b=e
 // colours read once by drawings (3D view, rings) follow a change
 window.addEventListener("themechange",()=>{try{if(view==="lib")showLib(lv.v);else show(view);}catch(e){}});
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>THEME.apply());}catch(e){}
-function closeCard(){const y=openEx.y;openEx.y=null;if(y!=null)requestAnimationFrame(()=>window.scrollTo(0,y));const m=$("modal");if(m.hidden||m.classList.contains("out"))return;TD.stop();document.body.classList.remove("noscroll");
+function closeCard(){cFrom=null;const y=openEx.y;openEx.y=null;if(y!=null)requestAnimationFrame(()=>window.scrollTo(0,y));const m=$("modal");if(m.hidden||m.classList.contains("out"))return;TD.stop();document.body.classList.remove("noscroll");
   // slides down, then hides
   m.classList.add("out");clearTimeout(closeCard.t);closeCard.t=setTimeout(()=>{m.classList.remove("out");m.hidden=true;$("mbody").innerHTML="";},230);}
 const modalIn=()=>{clearTimeout(closeCard.t);const m=$("modal");m.classList.remove("out");m.hidden=false;};
-$("mback").onclick=closeCard;
+// back from an exercise opened in the station list returns to that list
+var cFrom=null;
+$("mback").onclick=()=>{if(cFrom!=null){const i=cFrom;cFrom=null;if(typeof TD!=="undefined")TD.stop();cPick(i);return;}closeCard();};
 $("modal").onclick=e=>{if(e.target===$("modal"))closeCard();};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCard();});
 function storyHtml(p,S){
@@ -4431,9 +4445,14 @@ function cCmd(k){const c=cCfg();SG.cn=SG.cn||{};
   else if(k==="s+"){const n=cN();if(n<8)SG.cn[cPre()]=n+1;}
   sgSave();const y=window.scrollY;renderSes();window.scrollTo(0,y);}
 // tapping a station: pick another exercise (or take the station out)
-function cPick(i){const cur=LAD(gK(cSt()[i])),S=cN();
-  const h=`<p class="mcap">תחנה ${i+1}</p><h3 class="mtitle">בחירת תרגיל לתחנה</h3>
-    ${(CCAT[cPre()]||CCAT.pp).map(([gn,list])=>`<p class="cpkh">${gn}</p><div class="cpk">${list.map(([t,l])=>LAD(K(t,l))).filter(Boolean).map(L=>`<button class="cpo${cur&&cur.key===L.key?" on":""}" data-cpick="${i}" data-v="${esc(L.t+"|"+L.l)}"><span class="cimg">${thumb(cRepStep(L))}</span><b>${esc(cName(L))}</b></button>`).join("")}</div>`).join("")}
+var cPickI=null;
+function cPick(i){cPickI=i;cFrom=null;const cur=LAD(gK(cSt()[i])),S=cN();
+  const cs=cur&&cRepStep(cur);
+  const h=`<p class="mcap">תחנה ${i+1}</p>
+    ${cs?`<div class="ccur"><span class="cimg">${thumb(cs)}</span><span class="ccn"><small>בתחנה עכשיו</small><b>${esc(cName(cur))}</b></span>
+      <button class="cinfo" data-cinfo="${esc(cur.key)}|${cur.steps.indexOf(cs)}">על התרגיל</button></div>`:""}
+    <h3 class="mtitle">בחירת תרגיל לתחנה</h3>
+    ${(CCAT[cPre()]||CCAT.pp).map(([gn,list])=>`<p class="cpkh">${gn}</p><div class="cpk">${list.map(([t,l])=>LAD(K(t,l))).filter(Boolean).map(L=>`<div class="cpw"><button class="cpo${cur&&cur.key===L.key?" on":""}" data-cpick="${i}" data-v="${esc(L.t+"|"+L.l)}"><span class="cimg">${thumb(cRepStep(L))}</span><b>${esc(cName(L))}</b></button><button class="cpi" data-cinfo="${esc(L.key)}|${L.steps.indexOf(cRepStep(L))}" aria-label="על התרגיל ${esc(cName(L))}">i</button></div>`).join("")}</div>`).join("")}
     ${S>2?`<button class="cdel" data-cdel="${i}">הוצאת התחנה מהמעגל</button>`:""}`;
   $("mbody").innerHTML=h;modalIn();document.body.classList.add("noscroll");}
 // hold a station to pick it up, drag it onto another one and let go: the two swap places (a short tap still opens the list)
@@ -4475,6 +4494,9 @@ $("mbody").addEventListener("pointermove",e=>{const D=ctD;if(!D)return;let a=D.a
 const ctUp=()=>{const D=ctD;ctD=null;if(!D)return;D.d.classList.remove("on");sgSave();const y=window.scrollY;renderSes();window.scrollTo(0,y);
   D.d.closest("#mbody")&&cTimeSheet(D.k);};
 $("mbody").addEventListener("pointerup",ctUp);$("mbody").addEventListener("pointercancel",ctUp);
+// "about the exercise": its 3D view, how it is done, the muscles it works, cues and common mistakes
+$("mbody").addEventListener("click",e=>{const b=e.target.closest("[data-cinfo]");if(!b)return;e.stopPropagation();
+  const [k,x]=b.dataset.cinfo.split("|"),from=cPickI;openEx(k,+x);cFrom=from;},true);
 $("mbody").addEventListener("click",e=>{const b=e.target.closest("[data-ct]");if(!b)return;const v=b.dataset.ct;
   if(v==="ok"){closeCard();return;}
   const k=v[0],c=cCfg(),cur=k==="w"?c.W:c.R;let n=v[1]==="="?+v.slice(2):cur+(+v.slice(2));
