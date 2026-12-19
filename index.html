@@ -1075,7 +1075,8 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 .cpo .cimg{width:64px;height:64px;border-radius:50%;overflow:hidden;background:#050505;display:block}
 .cpo .cimg img{width:100%;height:100%;object-fit:cover;display:block}
 .cpo b{font-size:.75rem;text-align:center;line-height:1.2}
-.cpo.on{border-color:var(--ac)!important;box-shadow:0 0 0 1px var(--ac),0 8px 18px -8px rgba(var(--acr),.7)!important}
+/* no lasting frame on the station's current exercise (the card on top shows it); a frame only while the finger presses one */
+.cpo:active{border-color:var(--ac)!important;box-shadow:0 0 0 1px var(--ac),0 8px 18px -8px rgba(var(--acr),.7)!important}
 .cdel{font:inherit;font-weight:800;margin-top:6px;padding:12px;border-radius:999px;border:1px solid rgba(255,90,90,.5);background:transparent;color:#FF7070;cursor:pointer}
 /* ================= opening screen: pull-up bar, swipe up to pull ================= */
 .inlock,.inlock body{overflow:hidden!important;overscroll-behavior:none}
@@ -1307,7 +1308,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261219101230";
+const BUILD="20261219105255";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4487,7 +4488,7 @@ function cPick(i){cPickI=i;cFrom=null;const cur=LAD(gK(cSt()[i])),S=cN();
     ${cs?`<div class="ccur"><span class="cimg">${thumb(cs)}</span><span class="ccn"><small>בתחנה עכשיו</small><b>${esc(cName(cur))}</b></span>
       <button class="cinfo" data-cinfo="${esc(cur.key)}|${cur.steps.indexOf(cs)}">על התרגיל</button></div>`:""}
     <h3 class="mtitle">בחירת תרגיל לתחנה</h3>
-    ${(CCAT[cPre()]||CCAT.pp).map(([gn,list])=>`<p class="cpkh">${gn}</p><div class="cpk">${list.map(([t,l])=>LAD(K(t,l))).filter(Boolean).map(L=>`<div class="cpw"><button class="cpo${cur&&cur.key===L.key?" on":""}" data-cpick="${i}" data-v="${esc(L.t+"|"+L.l)}"><span class="cimg">${thumb(cRepStep(L))}</span><b>${esc(cName(L))}</b></button><button class="cpi" data-cinfo="${esc(L.key)}|${L.steps.indexOf(cRepStep(L))}" aria-label="על התרגיל ${esc(cName(L))}">i</button></div>`).join("")}</div>`).join("")}
+    ${(CCAT[cPre()]||CCAT.pp).map(([gn,list])=>`<p class="cpkh">${gn}</p><div class="cpk">${list.map(([t,l])=>LAD(K(t,l))).filter(Boolean).map(L=>`<div class="cpw"><button class="cpo" data-cpick="${i}" data-v="${esc(L.t+"|"+L.l)}"><span class="cimg">${thumb(cRepStep(L))}</span><b>${esc(cName(L))}</b></button><button class="cpi" data-cinfo="${esc(L.key)}|${L.steps.indexOf(cRepStep(L))}" aria-label="על התרגיל ${esc(cName(L))}">i</button></div>`).join("")}</div>`).join("")}
     ${S>2?`<button class="cdel" data-cdel="${i}">הוצאת התחנה מהמעגל</button>`:""}`;
   $("mbody").innerHTML=h;modalIn();document.body.classList.add("noscroll");}
 // hold a station to pick it up, drag it onto another one and let go: the two swap places (a short tap still opens the list)
