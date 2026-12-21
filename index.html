@@ -1273,6 +1273,12 @@ body::before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;bac
 #plbody .psw .pledit{padding-left:44px!important}
 #plbody .psw .pli{box-shadow:0 2px 6px rgba(0,0,0,.35)!important;background-image:none!important}
 #sbody .cel{margin:-2px 0 8px;text-align:center;font-size:.9rem;font-weight:800;color:var(--ink);min-height:1.2em}#sbody .cel b{color:var(--ac);font-variant-numeric:tabular-nums;font-size:1.05rem}
+/* timer recents: swipe to delete */
+#tbody .tsw{position:relative;overflow:hidden}
+#tbody .tsw .trdel{position:absolute;top:0;bottom:0;right:0;width:88px;border:0;border-radius:0;background:#E5484D!important;background-image:none!important;box-shadow:none!important;color:#fff;font:inherit;font-weight:900;cursor:pointer;padding:0;transition:opacity .15s}
+#tbody .tsw:not(.open):not(.drag) .trdel{opacity:0;pointer-events:none}
+#tbody .tsw .trp{position:relative;z-index:1;background:var(--surface,#111)!important;transform:translateX(var(--sx,0));transition:transform .22s ease}
+#tbody .tsw.drag .trp{transition:none}#tbody .tsw.open .trp{transform:translateX(-88px)}
 </style>
 <script>
 // app colour + light/dark: applied before the page draws; the design sheet changes it (localStorage "cal-theme")
@@ -1373,7 +1379,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261221202033";
+const BUILD="20261221202820";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -4861,7 +4867,7 @@ const TMR=(()=>{const KEY="cal-timer",IT=38;
       <div class="tbtns"><button class="tbt tcan" id="trst"${run||tot?"":" disabled"}>איפוס</button>
         ${run?`<button class="tbt ${paused?"tgo":"tpa"}" id="tpp">${paused?"המשך":"השהה"}</button>`:`<button class="tbt tgo" id="tgo"${tot?"":" disabled"}>התחל</button>`}</div>
       ${run?`<button class="tx" id="tcan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>ביטול הטיימר</button>`:""}
-      ${S.rec.length?`<p class="tlbl">אחרונים</p><ul class="trec">${S.rec.map(t=>`<li><button class="trp" data-t="${t}"><span><b dir="ltr">${fmt(t)}</b><small>${esc(words(t))}</small></span><i>${play}</i></button></li>`).join("")}</ul>`:""}
+      ${S.rec.length?`<p class="tlbl">אחרונים</p><ul class="trec">${S.rec.map(t=>`<li class="tsw" data-noswipe><button class="trdel" data-t="${t}" tabindex="-1">ביטול</button><button class="trp" data-t="${t}"><span><b dir="ltr">${fmt(t)}</b><small>${esc(words(t))}</small></span><i>${play}</i></button></li>`).join("")}</ul>`:""}
       <p class="tlbl">צליל</p>      <label class="trow tsndrow"><span>בסיום הטיימר</span><select id="tsnd" aria-label="צליל בסיום הטיימר">${SND.LIST.map(([id,n])=>`<option value="${id}"${SND.cur===id?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
     if(!run)b.querySelectorAll(".tcol").forEach(c=>{const sc=c.querySelector(".tsc");sc.scrollTop=S[c.dataset.u]*IT;curve(sc);wheel(c,sc);});
     pre();tick();}
@@ -4883,6 +4889,19 @@ const TMR=(()=>{const KEY="cal-timer",IT=38;
     if(view!=="tmr")return;const d=$("tdig"),p=$("tpr");if(d)d.textContent=fmt(l);if(p)p.style.strokeDashoffset=String(1000*(1-l/r.dur));}
   setInterval(tick,200);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.run&&S.run.end){wakeOn();tick();}});
+  // a recent time: swipe it from right to left for a delete button (swipe back or tap to close)
+  let sw=null,noTap=false;
+  document.addEventListener("touchstart",e=>{if(view!=="tmr")return;const r=e.target.closest(".tsw");document.querySelectorAll("#tbody .tsw.open").forEach(x=>{if(x!==r)x.classList.remove("open");});
+    if(!r||e.touches.length!==1)return;const t=e.touches[0];sw={r,x:t.clientX,y:t.clientY,open:r.classList.contains("open"),dx:0,h:null};},{passive:true});
+  document.addEventListener("touchmove",e=>{const d=sw;if(!d)return;const t=e.touches[0],dx=t.clientX-d.x,dy=t.clientY-d.y;
+    if(d.h==null){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;d.h=Math.abs(dx)>Math.abs(dy);if(d.h)d.r.classList.add("drag");}
+    if(!d.h)return;e.preventDefault();d.dx=dx;d.r.style.setProperty("--sx",Math.max(-120,Math.min(0,(d.open?-88:0)+dx))+"px");},{passive:false});
+  const swEnd=()=>{const d=sw;sw=null;if(!d||!d.h)return;d.r.classList.remove("drag");d.r.style.removeProperty("--sx");
+    d.r.classList.toggle("open",(d.open?-88:0)+d.dx<-44);noTap=true;setTimeout(()=>noTap=false,350);};
+  document.addEventListener("touchend",swEnd);document.addEventListener("touchcancel",swEnd);
+  document.addEventListener("click",e=>{if(view!=="tmr")return;const x=e.target.closest(".trdel");if(!x)return;e.stopImmediatePropagation();
+    const t=+x.dataset.t;S.rec=S.rec.filter(v=>v!==t);save();render();},true);
+  document.addEventListener("click",e=>{if(view!=="tmr")return;const tp=e.target.closest(".trp");if(tp&&(noTap||tp.closest(".tsw.open"))){if(!noTap)tp.closest(".tsw").classList.remove("open");e.stopImmediatePropagation();}},true);
   document.addEventListener("click",e=>{if(view!=="tmr")return;const b=e.target.closest("#tgo,#tcan,#trst,#tpp,.trp");if(!b||b.disabled)return;
     if(b.id==="tgo")start(S.h*3600+S.m*60+S.s);
     else if(b.id==="tcan")stop();
