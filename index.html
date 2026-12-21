@@ -1346,7 +1346,6 @@ window.THEME=(function(){
   <div id="lfam" hidden>
     <div class="vhead"><button class="back" data-back="home" aria-label="חזרה">→</button><h2 id="famname"></h2></div>
     <div class="wheelwrap mini"><svg class="wheel mini" id="wheel2" viewBox="-160 -160 320 320" direction="ltr"></svg></div>
-    <div class="fhero" id="fhero" aria-hidden="true"></div>
     <div class="lcards" id="lcards"></div>
   </div>
 
@@ -1379,7 +1378,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261221202820";
+const BUILD="20261221203856";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -3462,7 +3461,7 @@ $("fgrid").onclick=e=>{const b=e.target.closest(".fcard");if(b) pickFam(+b.datas
 // the exercise a ladder card shows: the one it is named after (not whatever step sits in the middle)
 function famRep(T,L){const steps=L?L.steps:T.ladders.flatMap(x=>x.steps),nmEn=L?lnEn(L.name):"";
   return steps.find(x=>x.ex===(L?CARDEX[L.name]:CARDEX[T.name]))||(L&&steps.filter(x=>!/Band|Negative|Assisted|Raise|Progression/i.test(x.ex)).find(x=>x.en===nmEn||x.ex===nmEn||x.ex==="Full "+nmEn))||steps[Math.min(steps.length-1,Math.floor(steps.length*0.55))];}
-function renderFam(){const F=FAM[lv.f];$("famname").textContent=F.n;$("fhero").innerHTML=`<img src="media/fam/${F.img}.webp?v=2" alt="" class="fh-${F.img}">`;wheelSvg($("wheel2"),lv.f,true);
+function renderFam(){const F=FAM[lv.f];$("famname").textContent=F.n;wheelSvg($("wheel2"),lv.f,true);
   $("lcards").innerHTML=F.L.map(r=>{const q=famRef(r);if(!q)return "";const T=TR()[q.ti],L=q.li<0?null:T.ladders[q.li];
     const he=L?lnHe(L.name):(SKILLNAME[T.name]||[T.name])[0],en=L?lnEn(L.name):(SKILLNAME[T.name]||["",""])[1];
     const sub=L?"":`${T.ladders.length} פרקים`;
