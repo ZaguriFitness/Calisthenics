@@ -1378,7 +1378,7 @@ window.THEME=(function(){
 <script>
 // the phone (an app added to the home screen) can keep showing an old saved copy of this page. Each time the app opens
 // or comes back to the front it asks the server for the current page; when its BUILD differs, it loads the new one.
-const BUILD="20261221203856";
+const BUILD="20261221205020";
 (function(){let busy=false;
   const check=()=>{if(busy||!navigator.onLine||location.protocol==="file:")return;busy=true;
     fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -2092,8 +2092,10 @@ const ILL={
  "Inverted Hang":[INV({pr:[ring("W",55)],label:"החזקה"})],
  "German Hang":[GER({pr:[ring("W",55)],label:"החזקה"})],
  "Skin-the-Cat":[RHG({L:add([90,142],73,92)}),RHG({L:[118,150],kb:[1,-1],label:"ברכיים לחזה"}),INVT({pr:[ring("W",55)],label:"היפוך"}),GER({pr:[ring("W",55)],label:"תלייה גרמנית"})],
- "Ring Shoulder Stand — עם הרצועות":[{H:[106,116],t:90,A:[96,185],eb:[1,0],L:[98,46],g:1,pr:[ring("W",130)],label:"החזקה, רגליים על הרצועות"}],
- "Ring Shoulder Stand":[{H:[106,116],t:90,A:[96,185],eb:[1,0],L:[106,43],g:1,pr:[ring("W",70)],label:"החזקה"}],
+ // upside down at the bottom of a dip: the hands hold the rings beside the shoulders, a little behind the body, the elbows
+ // bent and pointing up along the back; the head below the rings, the body a little arched, the legs straight up
+ "Ring Shoulder Stand — עם הרצועות":[{H:[110,118],t:101.8,A:[109,170],eb:[1,-1],L:[100,47],g:1,pr:[ring("W",95)],label:"החזקה, רגליים על הרצועות"}],
+ "Ring Shoulder Stand":[{H:[110,118],t:101.8,A:[109,170],eb:[1,-1],L:[122,45],g:1,pr:[ring("W",95)],label:"החזקה"}],
  "Ring Handstand — עם הרצועות":[{H:[100,46],t:90,A:[100,150],L:[94,-25],pr:[ring("W",170)],label:"החזקה, רגליים על הרצועות"}],
  "Freestanding Ring Handstand":[{H:[100,46],t:90,A:[100,150],L:[100,-27],pr:[ring("W",60)],label:"החזקה"}],
  "Wide Ring Support":[R({v:"front",sy:-46,grip:34,straight:true,label:"החזקה, ידיים מעט פתוחות"})],
@@ -3441,7 +3443,7 @@ const TH=new Set(/*TH*/["scapular-push-up-bcd7y0", "dead-hang-kr78m9", "bar-shou
 // big, sharp pictures for the picture cards (specific preparation, cool-down): media/thx/<key>.webp, 640px
 const THX=new Set(["active-hang-nudh0p", "bar-shoulder-stretch-1rzb3et", "dead-hang-kr78m9", "hollow-hold-z6hjh1", "parallel-bar-support-hold-889na7", "scapular-pull-up-b1z90j", "scapular-push-up-bcd7y0", "seated-pike-stretch-yu7ltr", "side-lunge-1jbrz3f", "wrist-prep-6esgge"]);
 const thumbX=ex=>{const k=thumbKey(ex,false);return THX.has(k)?`<img class="thimg" src="media/thx/${k}.webp?v=1" alt="" loading="lazy" decoding="async">`:thumb({ex});};
-const thumb=s=>{const k=thumbKey(s.ex,!!s.ring);if(TH.has(k))return `<img class="thimg" src="media/th/${k}.webp?v=5" alt="" loading="lazy" decoding="async">`;
+const thumb=s=>{const k=thumbKey(s.ex,!!s.ring);if(TH.has(k))return `<img class="thimg" src="media/th/${k}.webp?v=6" alt="" loading="lazy" decoding="async">`;
   try{return ILLV.thumb(s.ex,false)||""}catch(e){return ""}};
 // personal progress: furthest step opened per ladder ("track/ladder" → index)
 // steps the user marked as passed, per ladder ("track/ladder" -> index of the furthest passed step). Only the
